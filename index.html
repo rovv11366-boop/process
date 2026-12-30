@@ -793,6 +793,7 @@
   <script>
     // ==================== КОНСТАНТЫ И СПРАВОЧНИКИ ====================
     const STORAGE_KEY = 'vortex_pay_terminal_v2';
+    const API_BASE = 'http://13.143.232.49:3000';
     const MERCHANTS = ['1Win', 'Pin-Up', 'Mostbet', 'Vavada', 'Stake', 'Melbet'];
     const SBP_BANKS = ['СБП • Т-Банк', 'СБП • Сбербанк', 'СБП • Альфа-Банк', 'СБП • ВТБ', 'СБП • Райффайзен', 'СБП • Озон Банк'];
     const TRADER_NICKS = ['@kripto_volk', '@artem_sbp', '@dark_trader', '@moscow_p2p', '@fast_ex', '@neo_exchange', '@alex_payin', '@nord_otc'];
@@ -878,6 +879,28 @@
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     }
 
+    async function syncAuthFromServer() {
+      try {
+        const res = await fetch(`${API_BASE}/api/auth-store`);
+        if (!res.ok) return;
+        const remote = await res.json();
+        if (remote && remote.admin) {
+          state.authStore = remote;
+          saveState();
+        }
+      } catch (e) {}
+    }
+
+    async function syncAuthToServer() {
+      try {
+        await fetch(`${API_BASE}/api/auth-store`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(state.authStore)
+        });
+      } catch (e) {}
+    }
+
     // ==================== АВТОРИЗАЦИЯ ТОКЕНОМ ====================
     function openTokenModal() {
       document.getElementById('authTokenInput').value = state.authToken || '';
@@ -924,8 +947,9 @@
       m.classList.add('flex');
     }
 
-    function submitTokenAuth() {
+    async function submitTokenAuth() {
       ensureAuthStore();
+      await syncAuthFromServer();
       const login = document.getElementById('authLoginInput').value.trim();
       const pass = document.getElementById('authTokenInput').value.trim();
       if (!login || !pass) {
@@ -974,6 +998,7 @@
       state.session.login = newLogin;
       state.authToken = newPass;
       saveState();
+      syncAuthToServer();
       document.getElementById('credNewLogin').value = '';
       document.getElementById('credNewPassword').value = '';
       renderProfile();
@@ -992,6 +1017,7 @@
       state.authStore.teamleads.push({ id: 'tl-' + Date.now(), name, login, password, wallets });
       e.target.reset();
       saveState();
+      syncAuthToServer();
       renderProfile();
       showToast('Аккаунт тимлида создан', 'success');
     }
@@ -1006,6 +1032,7 @@
       state.authStore.leads.push({ id: 'ld-' + Date.now(), login, password, teamleadId, depositUsdt: 0 });
       e.target.reset();
       saveState();
+      syncAuthToServer();
       renderProfile();
       showToast('Токен лида создан и привязан к тимлиду', 'success');
     }
@@ -1066,6 +1093,7 @@
         tl.wallets[n.id] = { address: addr, qrDataUrl: qr };
       });
       saveState();
+      syncAuthToServer();
       closeWalletsModal();
       showToast('Кошельки тимлида сохранены', 'success');
     }
@@ -1117,6 +1145,7 @@
       ld.depositUsdt = Number(((ld.depositUsdt || 0) + amt).toFixed(2));
       state.traderBalance = Number((state.traderBalance + amt).toFixed(2));
       saveState();
+      syncAuthToServer();
       closeDepositModal();
       renderAll();
       showToast(`Депозит на ${amt.toFixed(2)} USDT зачислен`, 'success');
@@ -1947,8 +1976,9 @@
     }
 
     // ==================== ЗАПУСК ====================
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
       ensurePoolMinimum();
+      await syncAuthFromServer();
       navigate(state.currentPage || 'overview');
       scheduleNextOrder();
       setInterval(tickEverySecond, 1000);
