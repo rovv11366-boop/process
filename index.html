@@ -202,7 +202,10 @@
     }
     tr:last-child td { border-bottom: none; }
     tbody tr:hover { background: #161A21; }
-  </style>
+  
+    .role-badge { font-size: 10px; padding: 2px 6px; border-radius: 3px; border: 1px solid #262C36; background: #171B22; color: #E6E9EE; text-transform: uppercase; font-weight: 600; }
+    .qr-box { width: 148px; height: 148px; object-fit: contain; border: 1px solid #262C36; background: #0E1115; border-radius: 4px; }
+</style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -485,6 +488,57 @@
           <button onclick="openTokenModal()" class="btn-primary px-4 py-2 text-[12px]">Войти в личный кабинет</button>
         </div>
         <div id="profileContent" class="space-y-3.5">
+
+        <!-- Панель смены логина/пароля текущего токена -->
+        <div id="tokenCredentialsPanel" class="panel p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between pb-2 border-b border-[#1E232B]">
+            <h3 class="text-[13px] font-semibold text-[#E6E9EE]">Смена токена (логин и пароль)</h3>
+            <span id="currentRoleBadge" class="role-badge">USER</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <input id="credNewLogin" type="text" placeholder="Новый логин" class="input-base mono px-2.5 py-1.5 text-[12px]" />
+            <input id="credNewPassword" type="password" placeholder="Новый пароль" class="input-base mono px-2.5 py-1.5 text-[12px]" />
+            <button onclick="changeCurrentCredentials()" class="btn-ghost px-3 py-1.5 text-[12px]">Сохранить токен</button>
+          </div>
+        </div>
+
+        <!-- Панель тимлида: кнопка кошельки -->
+        <div id="teamleadPanel" class="hidden panel p-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-[13px] font-semibold text-[#E6E9EE]">Кабинет тимлида</h3>
+            <p class="text-[11px] text-[#8A94A6]">Привязка адресов кошельков и QR-кодов (BEP20 BNB, TRC TRON, ETH, SOLANA — USDT)</p>
+          </div>
+          <button onclick="openWalletsModal()" class="btn-primary px-3.5 py-1.5 text-[12px]">Кошельки</button>
+        </div>
+
+        <!-- Панель админа: создание тимлидов и токенов лидов с привязкой к тимлиду -->
+        <div id="adminPanel" class="hidden panel p-3.5 space-y-3">
+          <div class="flex items-center justify-between pb-2 border-b border-[#1E232B]">
+            <h3 class="text-[13px] font-semibold text-[#E6E9EE]">Панель администратора</h3>
+            <span class="text-[11px] text-[#5A6475]">Создание тимлидов и токенов лидов</span>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <form onsubmit="createTeamleadAccount(event)" class="nested p-3 space-y-2">
+              <div class="text-[12px] font-semibold text-[#E6E9EE]">Создать аккаунт тимлида</div>
+              <input id="tlNameInput" type="text" required placeholder="Имя / метка тимлида" class="input-base w-full px-2.5 py-1.5 text-[12px]" />
+              <input id="tlLoginInput" type="text" required placeholder="Логин тимлида" class="input-base mono w-full px-2.5 py-1.5 text-[12px]" />
+              <input id="tlPassInput" type="text" required placeholder="Пароль тимлида" class="input-base mono w-full px-2.5 py-1.5 text-[12px]" />
+              <button type="submit" class="btn-primary w-full py-1.5 text-[12px]">Создать тимлида</button>
+            </form>
+
+            <form onsubmit="createLeadToken(event)" class="nested p-3 space-y-2">
+              <div class="text-[12px] font-semibold text-[#E6E9EE]">Создать токен для лида</div>
+              <input id="leadLoginInput" type="text" required placeholder="Логин лида" class="input-base mono w-full px-2.5 py-1.5 text-[12px]" />
+              <input id="leadPassInput" type="text" required placeholder="Пароль лида" class="input-base mono w-full px-2.5 py-1.5 text-[12px]" />
+              <select id="leadTeamleadSelect" required class="input-base w-full px-2.5 py-1.5 text-[12px]">
+                <option value="">Привязать тимлида...</option>
+              </select>
+              <button type="submit" class="btn-primary w-full py-1.5 text-[12px]">Создать токен лида</button>
+            </form>
+          </div>
+          <div id="adminAccountsList" class="nested p-2.5 text-[11px] space-y-1"></div>
+        </div>
+
         <!-- Карточка трейдера -->
         <div class="panel overflow-hidden">
           <div class="p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#1E232B]">
@@ -514,6 +568,10 @@
               <div class="nested px-3.5 py-2 min-w-[140px]">
                 <div class="text-[10px] uppercase tracking-wider text-[#5A6475]">Заморожено</div>
                 <div id="profileFrozen" class="mono text-[17px] font-semibold text-[#E07A5F] mt-0.5">0.00</div>
+              </div>
+              <div id="depositActionWrap" class="hidden flex flex-col gap-1">
+                <button onclick="openDepositModal()" class="btn-in px-3 py-2 text-[12px]">Пополнить баланс площадки</button>
+                <span id="depositStatusText" class="mono text-[10px] text-[#8A94A6] text-center">Депозит: 0.00 / 200 USDT</span>
               </div>
             </div>
           </div>
@@ -624,10 +682,11 @@
       </div>
 
       <div class="space-y-2">
-        <label class="block text-[11px] text-[#8A94A6]">Токен авторизации</label>
-        <input id="authTokenInput" type="password" placeholder="Введите токен доступа..." class="input-base mono w-full px-2.5 py-2 text-[12px]" />
+        <label class="block text-[11px] text-[#8A94A6]">Токен доступа (логин и пароль)</label>
+        <input id="authLoginInput" type="text" placeholder="Логин..." class="input-base mono w-full px-2.5 py-2 text-[12px]" />
+        <input id="authTokenInput" type="password" placeholder="Пароль..." class="input-base mono w-full px-2.5 py-2 text-[12px]" />
         <div id="tokenErrorBox" class="hidden px-3 py-2 nested border-[#EF4444]/50 text-[#EF4444] text-[12px]">
-          Неверный или пустой токен. Принятие заявок недоступно без авторизации токена.
+          Неверный логин или пароль. Принятие заявок недоступно без авторизации токена.
         </div>
       </div>
 
@@ -669,6 +728,61 @@
       <div class="flex items-center gap-2 pt-1">
         <button onclick="closePdfModal()" class="btn-ghost flex-1 py-2 text-[12px]">Отмена</button>
         <button id="submitPdfBtn" onclick="submitPdfProof()" disabled class="btn-primary flex-1 py-2 text-[12px]">Отправить чек</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ==================== МОДАЛЬНОЕ ОКНО: КОШЕЛЬКИ ТИМЛИДА ==================== -->
+  <div id="walletsModal" class="fixed inset-0 z-50 bg-black/75 hidden items-center justify-center p-4">
+    <div class="panel max-w-xl w-full p-4 space-y-3.5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between pb-2.5 border-b border-[#1E232B]">
+        <div>
+          <h3 class="text-[14px] font-semibold text-[#E6E9EE]">Кошельки тимлида (USDT)</h3>
+          <p class="text-[12px] text-[#8A94A6] mt-0.5">Укажите адрес кошелька и QR-код для каждой сети.</p>
+        </div>
+        <button onclick="closeWalletsModal()" class="text-[#5A6475] hover:text-[#E6E9EE] text-[16px] leading-none px-1">&times;</button>
+      </div>
+      <div id="walletsFormList" class="space-y-2.5"></div>
+      <div class="flex items-center gap-2 pt-1">
+        <button onclick="closeWalletsModal()" class="btn-ghost flex-1 py-2 text-[12px]">Закрыть</button>
+        <button onclick="saveTeamleadWallets()" class="btn-primary flex-1 py-2 text-[12px]">Сохранить кошельки</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== МОДАЛЬНОЕ ОКНО: ПОПОЛНЕНИЕ БАЛАНСА ПЛОЩАДКИ (ДЕПОЗИТ ОТ 200$ USDT) ==================== -->
+  <div id="depositModal" class="fixed inset-0 z-50 bg-black/75 hidden items-center justify-center p-4">
+    <div class="panel max-w-md w-full p-4 space-y-3.5">
+      <div class="flex items-start justify-between pb-2.5 border-b border-[#1E232B]">
+        <div>
+          <h3 class="text-[14px] font-semibold text-[#E6E9EE]">Пополнить баланс площадки</h3>
+          <p class="text-[12px] text-[#8A94A6] mt-0.5">Рабочий депозит от <span class="mono text-[#22C55E]">200 USDT</span></p>
+        </div>
+        <button onclick="closeDepositModal()" class="text-[#5A6475] hover:text-[#E6E9EE] text-[16px] leading-none px-1">&times;</button>
+      </div>
+
+      <div class="space-y-2.5 text-[12px]">
+        <div>
+          <label class="block text-[11px] text-[#8A94A6] mb-1">Сеть USDT</label>
+          <select id="depositNetworkSelect" onchange="renderDepositDetails()" class="input-base w-full px-2.5 py-2 text-[12px]">
+            <option value="BEP20">BEP20 BNB (USDT)</option>
+            <option value="TRC">TRC TRON (USDT)</option>
+            <option value="ETH">ETH (USDT)</option>
+            <option value="SOLANA">SOLANA (USDT)</option>
+          </select>
+        </div>
+        <div id="depositAddressBox" class="nested p-3 space-y-2"></div>
+        <div>
+          <label class="block text-[11px] text-[#8A94A6] mb-1">Сумма депозита (USDT, мин. 200)</label>
+          <input id="depositAmountInput" type="number" min="200" step="10" value="200" class="input-base mono w-full px-2.5 py-2 text-[12px]" />
+        </div>
+        <div id="depositErrorBox" class="hidden px-3 py-2 nested border-[#EF4444]/50 text-[#EF4444] text-[12px]"></div>
+      </div>
+
+      <div class="flex items-center gap-2 pt-1">
+        <button onclick="closeDepositModal()" class="btn-ghost flex-1 py-2 text-[12px]">Отмена</button>
+        <button onclick="confirmDeposit()" class="btn-primary flex-1 py-2 text-[12px]">Подтвердить пополнение</button>
       </div>
     </div>
   </div>
@@ -779,20 +893,233 @@
       m.classList.remove('flex');
     }
 
-    const ADMIN_TOKEN = 'strogo001';
+    const NETWORKS = [
+      { id: 'BEP20', label: 'BEP20 BNB (USDT)' },
+      { id: 'TRC', label: 'TRC TRON (USDT)' },
+      { id: 'ETH', label: 'ETH (USDT)' },
+      { id: 'SOLANA', label: 'SOLANA (USDT)' }
+    ];
+    const MIN_DEPOSIT_USDT = 200;
+
+    function ensureAuthStore() {
+      if (!state.authStore) {
+        state.authStore = {
+          admin: { login: 'admin', password: 'strogo001', role: 'admin', name: 'Администратор' },
+          teamleads: [],
+          leads: []
+        };
+      }
+      if (!state.session) {
+        state.session = { role: null, userId: null, login: '' };
+      }
+    }
+
+    function openTokenModal() {
+      ensureAuthStore();
+      document.getElementById('authLoginInput').value = state.session.login || '';
+      document.getElementById('authTokenInput').value = '';
+      document.getElementById('tokenErrorBox').classList.add('hidden');
+      const m = document.getElementById('tokenModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
 
     function submitTokenAuth() {
-      const token = document.getElementById('authTokenInput').value.trim();
-      if (token !== ADMIN_TOKEN) {
+      ensureAuthStore();
+      const login = document.getElementById('authLoginInput').value.trim();
+      const pass = document.getElementById('authTokenInput').value.trim();
+      if (!login || !pass) {
+        document.getElementById('tokenErrorBox').classList.remove('hidden');
+        return;
+      }
+      const { admin, teamleads, leads } = state.authStore;
+      let matched = null;
+      if (admin.login === login && admin.password === pass) {
+        matched = { role: 'admin', userId: 'admin', login: admin.login };
+      } else {
+        const tl = teamleads.find((t) => t.login === login && t.password === pass);
+        if (tl) matched = { role: 'teamlead', userId: tl.id, login: tl.login };
+        const ld = !matched ? leads.find((l) => l.login === login && l.password === pass) : null;
+        if (ld) matched = { role: 'lead', userId: ld.id, login: ld.login };
+      }
+      if (!matched) {
         document.getElementById('tokenErrorBox').classList.remove('hidden');
         return;
       }
       state.isAuthorized = true;
-      state.authToken = token;
+      state.authToken = pass;
+      state.session = matched;
       saveState();
       closeTokenModal();
       renderAll();
       showToast('Токен принят, авторизация выполнена', 'success');
+    }
+
+    function changeCurrentCredentials() {
+      ensureAuthStore();
+      const newLogin = document.getElementById('credNewLogin').value.trim();
+      const newPass = document.getElementById('credNewPassword').value.trim();
+      if (!newLogin || !newPass) { showToast('Введите новый логин и пароль', 'err'); return; }
+      const { role, userId } = state.session;
+      if (role === 'admin') {
+        state.authStore.admin.login = newLogin;
+        state.authStore.admin.password = newPass;
+      } else if (role === 'teamlead') {
+        const tl = state.authStore.teamleads.find((t) => t.id === userId);
+        if (tl) { tl.login = newLogin; tl.password = newPass; }
+      } else if (role === 'lead') {
+        const ld = state.authStore.leads.find((l) => l.id === userId);
+        if (ld) { ld.login = newLogin; ld.password = newPass; }
+      }
+      state.session.login = newLogin;
+      state.authToken = newPass;
+      saveState();
+      document.getElementById('credNewLogin').value = '';
+      document.getElementById('credNewPassword').value = '';
+      renderProfile();
+      showToast('Токен (логин и пароль) обновлён', 'success');
+    }
+
+    function createTeamleadAccount(e) {
+      e.preventDefault();
+      ensureAuthStore();
+      const name = document.getElementById('tlNameInput').value.trim();
+      const login = document.getElementById('tlLoginInput').value.trim();
+      const password = document.getElementById('tlPassInput').value.trim();
+      if (!name || !login || !password) return;
+      const wallets = {};
+      NETWORKS.forEach((n) => { wallets[n.id] = { address: '', qrDataUrl: '' }; });
+      state.authStore.teamleads.push({ id: 'tl-' + Date.now(), name, login, password, wallets });
+      e.target.reset();
+      saveState();
+      renderProfile();
+      showToast('Аккаунт тимлида создан', 'success');
+    }
+
+    function createLeadToken(e) {
+      e.preventDefault();
+      ensureAuthStore();
+      const login = document.getElementById('leadLoginInput').value.trim();
+      const password = document.getElementById('leadPassInput').value.trim();
+      const teamleadId = document.getElementById('leadTeamleadSelect').value;
+      if (!login || !password || !teamleadId) return;
+      state.authStore.leads.push({ id: 'ld-' + Date.now(), login, password, teamleadId, depositUsdt: 0 });
+      e.target.reset();
+      saveState();
+      renderProfile();
+      showToast('Токен лида создан и привязан к тимлиду', 'success');
+    }
+
+    function openWalletsModal() {
+      ensureAuthStore();
+      const tl = state.authStore.teamleads.find((t) => t.id === state.session.userId);
+      if (!tl) return;
+      const box = document.getElementById('walletsFormList');
+      box.innerHTML = NETWORKS.map((n) => {
+        const w = (tl.wallets && tl.wallets[n.id]) || { address: '', qrDataUrl: '' };
+        return `
+          <div class="nested p-3 space-y-2">
+            <div class="text-[12px] font-semibold text-[#E6E9EE]">${n.label}</div>
+            <input id="tl-addr-${n.id}" type="text" value="${w.address || ''}" placeholder="Адрес кошелька USDT (${n.id})" class="input-base mono w-full px-2.5 py-1.5 text-[12px]" />
+            <div class="flex items-center gap-3">
+              <input type="file" accept="image/*" onchange="handleQrUpload('${n.id}', event)" class="text-[11px] text-[#8A94A6]" />
+              <img id="tl-qr-img-${n.id}" src="${w.qrDataUrl || ''}" class="qr-box ${w.qrDataUrl ? '' : 'hidden'}" alt="QR" />
+            </div>
+          </div>
+        `;
+      }).join('');
+      const m = document.getElementById('walletsModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeWalletsModal() {
+      const m = document.getElementById('walletsModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function handleQrUpload(netId, e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = document.getElementById('tl-qr-img-' + netId);
+        if (img) {
+          img.src = reader.result;
+          img.dataset.qr = reader.result;
+          img.classList.remove('hidden');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveTeamleadWallets() {
+      ensureAuthStore();
+      const tl = state.authStore.teamleads.find((t) => t.id === state.session.userId);
+      if (!tl) return;
+      if (!tl.wallets) tl.wallets = {};
+      NETWORKS.forEach((n) => {
+        const addr = (document.getElementById('tl-addr-' + n.id)?.value || '').trim();
+        const img = document.getElementById('tl-qr-img-' + n.id);
+        const qr = img?.dataset.qr || img?.getAttribute('src') || '';
+        tl.wallets[n.id] = { address: addr, qrDataUrl: qr };
+      });
+      saveState();
+      closeWalletsModal();
+      showToast('Кошельки тимлида сохранены', 'success');
+    }
+
+    function getActiveLeadRecord() {
+      ensureAuthStore();
+      if (state.session.role !== 'lead') return null;
+      return state.authStore.leads.find((l) => l.id === state.session.userId) || null;
+    }
+
+    function openDepositModal() {
+      const ld = getActiveLeadRecord();
+      if (!ld) return;
+      document.getElementById('depositErrorBox').classList.add('hidden');
+      renderDepositDetails();
+      const m = document.getElementById('depositModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeDepositModal() {
+      const m = document.getElementById('depositModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function renderDepositDetails() {
+      const ld = getActiveLeadRecord();
+      const net = document.getElementById('depositNetworkSelect').value;
+      const tl = ld ? state.authStore.teamleads.find((t) => t.id === ld.teamleadId) : null;
+      const w = (tl && tl.wallets && tl.wallets[net]) || { address: '', qrDataUrl: '' };
+      document.getElementById('depositAddressBox').innerHTML = `
+        <div class="text-[11px] text-[#8A94A6]">Тимлид: <b class="text-[#E6E9EE]">${tl ? tl.name : 'Не привязан'}</b></div>
+        <div class="mono text-[12px] text-[#E6E9EE] break-all">${w.address || 'Адрес кошелька не указан тимлидом'}</div>
+        ${w.qrDataUrl ? `<img src="${w.qrDataUrl}" class="qr-box mt-1" alt="QR" />` : ''}
+      `;
+    }
+
+    function confirmDeposit() {
+      const ld = getActiveLeadRecord();
+      if (!ld) return;
+      const amt = parseFloat(document.getElementById('depositAmountInput').value);
+      const errBox = document.getElementById('depositErrorBox');
+      if (isNaN(amt) || amt < MIN_DEPOSIT_USDT) {
+        errBox.textContent = 'Минимальный рабочий депозит — 200 USDT.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      ld.depositUsdt = Number(((ld.depositUsdt || 0) + amt).toFixed(2));
+      state.traderBalance = Number((state.traderBalance + amt).toFixed(2));
+      saveState();
+      closeDepositModal();
+      renderAll();
+      showToast(`Депозит на ${amt.toFixed(2)} USDT зачислен`, 'success');
     }
 
     // ==================== УТИЛИТЫ ====================
@@ -1138,6 +1465,12 @@
         showToast('Принятие недоступно без авторизации токена', 'err');
         return;
       }
+      const ld = getActiveLeadRecord();
+      if (ld && (ld.depositUsdt || 0) < MIN_DEPOSIT_USDT) {
+        openDepositModal();
+        showToast('Для работы на площадке внесите рабочий депозит от 200 USDT', 'err');
+        return;
+      }
 
       const idx = state.allOrders.findIndex((o) => o.id === id && o.status === 'active');
       if (idx === -1) return;
@@ -1414,6 +1747,26 @@
       if (lockedEl) lockedEl.classList.add('hidden');
       if (contentEl) contentEl.classList.remove('hidden');
 
+      ensureAuthStore();
+      const role = state.session.role || 'admin';
+      document.getElementById('currentRoleBadge').textContent = role.toUpperCase();
+      document.getElementById('teamleadPanel').classList.toggle('hidden', role !== 'teamlead');
+      document.getElementById('adminPanel').classList.toggle('hidden', role !== 'admin');
+      const ld = getActiveLeadRecord();
+      document.getElementById('depositActionWrap').classList.toggle('hidden', role !== 'lead');
+      if (ld) {
+        document.getElementById('depositStatusText').textContent = `Депозит: ${fmtUsdt(ld.depositUsdt || 0)} / 200 USDT`;
+      }
+      if (role === 'admin') {
+        const sel = document.getElementById('leadTeamleadSelect');
+        sel.innerHTML = '<option value="">Привязать тимлида...</option>' + state.authStore.teamleads.map((t) => `<option value="${t.id}">${t.name} (${t.login})</option>`).join('');
+        document.getElementById('adminAccountsList').innerHTML =
+          `<div>Тимлидов: <b>${state.authStore.teamleads.length}</b> • Лидов: <b>${state.authStore.leads.length}</b></div>` +
+          state.authStore.leads.map((l) => {
+            const tl = state.authStore.teamleads.find((t) => t.id === l.teamleadId);
+            return `<div>Лид <span class="mono">${l.login}</span> → Тимлид: <b>${tl ? tl.name : '-'}</b> • Депозит: <span class="mono">${fmtUsdt(l.depositUsdt || 0)} USDT</span></div>`;
+          }).join('');
+      }
       document.getElementById('profileBalance').textContent = fmtUsdt(state.traderBalance);
       const frozen = state.mine.filter((o) => o.type === 'payout').reduce((s, o) => s + o.usdt, 0);
       document.getElementById('profileFrozen').textContent = fmtUsdt(frozen);
