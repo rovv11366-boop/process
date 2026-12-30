@@ -3,21 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VORTEX PAY • Processing</title>
+  <title>VORTEX PAY • Processing Terminal</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-base: #0B0D10;
-      --bg-panel: #12151A;
-      --bg-elev: #171B22;
+      --bg: #0B0D10;
+      --panel: #12151A;
+      --nested: #0E1115;
       --border: #222730;
-      --border-strong: #2E3542;
-      --text-main: #E6EAF0;
-      --text-muted: #8B93A1;
-      --text-dim: #5E6675;
-      --accent-blue: #3B82F6;
-      --accent-in: #22C55E;
-      --accent-out: #E07A5F;
+      --border-soft: #1E232B;
+      --border-input: #262C36;
+      --text: #E6E9EE;
+      --text-sec: #8A94A6;
+      --text-muted: #5A6475;
+      --accent: #3B82F6;
+      --in: #22C55E;
+      --out: #E07A5F;
+      --err: #EF4444;
     }
 
     * { box-sizing: border-box; }
@@ -25,140 +30,158 @@
     html, body {
       margin: 0;
       padding: 0;
-      background-color: var(--bg-base);
-      color: var(--text-main);
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       font-size: 13px;
-      line-height: 1.45;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
     }
 
-    #snowCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 20;
-    }
-
     .mono {
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 5;
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
     }
 
-    .app-layer {
-      position: relative;
-      z-index: 10;
-    }
-
+    /* Тонкий утилитарный скроллбар */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #0B0D10; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
     ::-webkit-scrollbar-thumb { background: #262C36; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #343C4A; }
 
     .panel {
-      background: var(--bg-panel);
+      background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 6px;
-    }
-
-    .panel-elev {
-      background: var(--bg-elev);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-    }
-
-    .nav-btn {
-      position: relative;
-      padding: 14px 2px;
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--text-muted);
-      transition: color 0.15s ease;
-      white-space: nowrap;
-    }
-    .nav-btn:hover { color: var(--text-main); }
-    .nav-btn.active { color: var(--text-main); }
-    .nav-btn.active::after {
-      content: '';
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: -1px;
-      height: 2px;
-      background: var(--accent-blue);
-    }
-
-    .term-input {
-      background: #0B0D10;
-      border: 1px solid var(--border-strong);
       border-radius: 4px;
-      color: var(--text-main);
-      outline: none;
-      transition: border-color 0.15s ease;
     }
-    .term-input:focus { border-color: var(--accent-blue); }
+
+    .nested {
+      background: var(--nested);
+      border: 1px solid var(--border-input);
+      border-radius: 4px;
+    }
+
+    .input-base {
+      background: var(--nested);
+      border: 1px solid var(--border-input);
+      border-radius: 4px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.12s ease;
+    }
+    .input-base:focus {
+      border-color: var(--accent);
+    }
 
     .btn-primary {
-      background: var(--accent-blue);
+      background: var(--accent);
       color: #FFFFFF;
-      border: 1px solid var(--accent-blue);
+      border: 1px solid var(--accent);
       border-radius: 4px;
       font-weight: 500;
-      transition: filter 0.15s ease;
+      transition: background-color 0.12s ease;
     }
-    .btn-primary:hover { filter: brightness(1.08); }
-    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-primary:hover { background: #2563EB; }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .btn-ghost {
-      background: #171B22;
-      color: var(--text-main);
-      border: 1px solid var(--border-strong);
+      background: var(--nested);
+      color: var(--text);
+      border: 1px solid var(--border-input);
       border-radius: 4px;
       font-weight: 500;
-      transition: border-color 0.15s ease, background-color 0.15s ease;
+      transition: border-color 0.12s ease, background-color 0.12s ease;
     }
-    .btn-ghost:hover { border-color: #465063; background: #1C212B; }
+    .btn-ghost:hover {
+      background: #171B22;
+      border-color: #343C4A;
+    }
 
     .btn-in {
-      background: rgba(34, 197, 94, 0.14);
-      color: #4ADE80;
-      border: 1px solid rgba(34, 197, 94, 0.35);
+      background: rgba(34, 197, 94, 0.1);
+      color: var(--in);
+      border: 1px solid rgba(34, 197, 94, 0.4);
       border-radius: 4px;
-      font-weight: 500;
+      font-weight: 600;
     }
-    .btn-in:hover { background: rgba(34, 197, 94, 0.22); }
+    .btn-in:hover {
+      background: rgba(34, 197, 94, 0.18);
+      border-color: var(--in);
+    }
 
     .btn-out {
-      background: rgba(224, 122, 95, 0.16);
-      color: #F29B84;
-      border: 1px solid rgba(224, 122, 95, 0.38);
+      background: rgba(224, 122, 95, 0.1);
+      color: var(--out);
+      border: 1px solid rgba(224, 122, 95, 0.4);
       border-radius: 4px;
-      font-weight: 500;
+      font-weight: 600;
     }
-    .btn-out:hover { background: rgba(224, 122, 95, 0.24); }
+    .btn-out:hover {
+      background: rgba(224, 122, 95, 0.18);
+      border-color: var(--out);
+    }
+
+    .nav-tab {
+      width: 100%;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 12px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-sec);
+      border-left: 2px solid transparent;
+      border-radius: 3px;
+      transition: color 0.12s ease, border-color 0.12s ease, background-color 0.12s ease;
+      white-space: nowrap;
+      text-align: left;
+    }
+    .nav-tab:hover {
+      color: var(--text);
+      background: #141820;
+    }
+    .nav-tab.active {
+      color: var(--text);
+      background: #161B24;
+      border-left-color: var(--accent);
+    }
 
     .tag-in {
-      color: #4ADE80;
-      background: rgba(34, 197, 94, 0.12);
-      border: 1px solid rgba(34, 197, 94, 0.25);
+      color: var(--in);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      background: rgba(34, 197, 94, 0.06);
+      border-radius: 3px;
     }
     .tag-out {
-      color: #F29B84;
-      background: rgba(224, 122, 95, 0.12);
-      border: 1px solid rgba(224, 122, 95, 0.28);
+      color: var(--out);
+      border: 1px solid rgba(224, 122, 95, 0.35);
+      background: rgba(224, 122, 95, 0.06);
+      border-radius: 3px;
+    }
+
+    .order-taken {
+      opacity: 0.42;
+      transition: opacity 0.3s ease;
+    }
+    .order-removing {
+      opacity: 0;
+      transform: translateX(8px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
     }
 
     .preset-active {
-      background: rgba(59, 130, 246, 0.16) !important;
-      color: #93C5FD !important;
-      border-color: rgba(59, 130, 246, 0.45) !important;
+      border-color: var(--accent) !important;
+      color: #FFFFFF !important;
+      background: rgba(59, 130, 246, 0.14) !important;
     }
 
-    .order-taken { opacity: 0.45; transition: opacity 0.35s ease; }
-    .order-removing { opacity: 0; transform: translateX(10px); transition: opacity 0.35s ease, transform 0.35s ease; }
+    .copied-state {
+      border-color: var(--in) !important;
+      color: var(--in) !important;
+      background: rgba(34, 197, 94, 0.08) !important;
+    }
 
     table { border-collapse: collapse; width: 100%; }
     th {
@@ -166,456 +189,504 @@
       font-weight: 500;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      color: var(--text-dim);
+      color: var(--text-muted);
       border-bottom: 1px solid var(--border);
-      padding: 10px 14px;
+      padding: 8px 12px;
       text-align: left;
       white-space: nowrap;
     }
     td {
-      padding: 10px 14px;
-      border-bottom: 1px solid rgba(34, 39, 48, 0.65);
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border-soft);
       white-space: nowrap;
     }
     tr:last-child td { border-bottom: none; }
-    tbody tr:hover { background: rgba(255, 255, 255, 0.02); }
+    tbody tr:hover { background: #161A21; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
-  <canvas id="snowCanvas"></canvas>
 
   <!-- ==================== КОМПАКТНАЯ ШАПКА (48px) ==================== -->
-
-  <!-- ==================== HEADER ==================== -->
-  <header class="app-layer sticky top-0 z-30 bg-[#0B0D10]/95 backdrop-blur border-b border-[#222730]">
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-6 sm:gap-8">
-        <button onclick="navigate('overview')" class="py-3 flex items-center gap-2.5 text-left">
-          <span class="w-2 h-2 rounded-full bg-[#22C55E]"></span>
-          <span class="text-[14px] font-semibold tracking-tight text-[#E6EAF0]">VORTEX PAY</span>
-          <span class="text-[11px] text-[#5E6675] hidden sm:inline">Processing</span>
-        </button>
-
-        <nav class="flex items-center gap-5 sm:gap-6 overflow-x-auto">
-          <button data-nav="overview" onclick="navigate('overview')" class="nav-btn active">Главная</button>
-          <button data-nav="orders" onclick="navigate('orders')" class="nav-btn flex items-center gap-1.5">
-            Заявки
-            <span id="navPoolCount" class="font-mono-num text-[11px] px-1.5 py-0.5 rounded bg-[#171B22] text-[#8B93A1]">0</span>
-          </button>
-          <button data-nav="profile" onclick="navigate('profile')" class="nav-btn">Мой профиль</button>
-        </nav>
+  <header class="sticky top-0 z-30 bg-[#0E1115] border-b border-[#222730]">
+    <div class="max-w-[1640px] mx-auto px-3 sm:px-4 h-auto min-h-[48px] flex flex-wrap items-center justify-between gap-2">
+      <!-- Левая часть: Вордмарк -->
+      <div class="flex items-center gap-4 sm:gap-6 min-w-0">
+        <div class="flex items-center gap-2 shrink-0 py-2">
+          <span class="w-2 h-2 bg-[#22C55E] inline-block" style="border-radius:1px;"></span>
+          <span class="text-[13px] font-bold tracking-[0.06em] text-[#E6E9EE]">VORTEX PAY</span>
+          <span class="text-[11px] text-[#5A6475] hidden sm:inline">• Processing</span>
+        </div>
       </div>
 
-      <div class="flex items-center gap-3 sm:gap-5 py-2 text-[12px]">
-        <div class="hidden md:flex items-center gap-2 px-2.5 py-1 rounded bg-[#12151A] border border-[#222730]">
-          <span class="text-[#5E6675]">USDT/RUB</span>
-          <span id="headerRate" class="font-mono-num font-semibold text-[#E6EAF0]">96.40</span>
-          <span id="headerRateDelta" class="font-mono-num text-[11px] text-[#22C55E]">+0.00%</span>
+      <!-- Правая часть: Курс, Баланс -->
+      <div class="flex items-center gap-2 sm:gap-3 py-1.5 text-[12px]">
+        <div class="flex items-center gap-1.5 px-2.5 py-1 nested">
+          <span class="text-[#8A94A6] hidden sm:inline">USDT/RUB</span>
+          <span id="headerRate" class="mono font-semibold text-[#E6E9EE]">96.40</span>
+          <span id="headerRateDelta" class="mono text-[11px] text-[#22C55E]">+0.00%</span>
         </div>
 
-        <div class="flex items-center gap-2 px-2.5 py-1 rounded bg-[#12151A] border border-[#222730]">
-          <span class="text-[#5E6675] hidden sm:inline">Баланс:</span>
-          <span id="headerBalance" class="font-mono-num font-semibold text-[#E6EAF0]">12 450.00</span>
-          <span class="text-[#8B93A1] text-[11px]">USDT</span>
+        <div class="flex items-center gap-1.5 px-2.5 py-1 nested">
+          <span class="text-[#8A94A6] hidden sm:inline">Баланс</span>
+          <span id="headerBalance" class="mono font-semibold text-[#E6E9EE]">12 450.00</span>
+          <span class="text-[#5A6475] text-[11px]">USDT</span>
         </div>
-
-        <button id="snowToggleBtn" onclick="toggleSnow()" title="Снег на фоне" class="btn-ghost px-2.5 py-1 text-[11px] flex items-center gap-1.5">
-          <span id="snowDot" class="w-1.5 h-1.5 rounded-full bg-[#93C5FD]"></span>
-          <span>Снег</span>
-        </button>
-
-        <button onclick="openCodeModal()" class="btn-ghost px-2.5 py-1 text-[11px]">Код</button>
-        <button onclick="resetDemoState()" class="text-[11px] text-[#5E6675] hover:text-[#E6EAF0]">Сброс</button>
       </div>
     </div>
   </header>
 
-  <!-- ==================== MAIN ==================== -->
-  <main class="app-layer flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 py-6 space-y-6">
+  <!-- ==================== КАРКАС: БОКОВОЕ МЕНЮ + ОСНОВНОЙ КОНТЕЙНЕР ==================== -->
+  <div class="flex-1 w-full max-w-[1640px] mx-auto px-3 sm:px-4 py-3.5 flex flex-col md:flex-row gap-3.5 items-start">
+    <aside class="w-full md:w-52 shrink-0 panel p-2 md:sticky md:top-[62px]">
+      <nav class="flex md:flex-col gap-1 overflow-x-auto">
+        <button data-nav="overview" onclick="navigate('overview')" class="nav-tab active">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-6"/></svg>
+          Обзор
+        </button>
+        <button data-nav="orders" onclick="navigate('orders')" class="nav-tab">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 7h10l-3-3m3 13H7l3 3"/></svg>
+          Заявки
+          <span id="navPoolCount" class="mono text-[11px] px-1.5 py-0.2 bg-[#1A1F27] border border-[#262C36] text-[#E6E9EE] rounded-[3px] ml-auto">0</span>
+        </button>
+        <button data-nav="profile" onclick="navigate('profile')" class="nav-tab">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+          Профиль
+        </button>
+      </nav>
+    </aside>
 
-    <!-- ==================== 1. ГЛАВНАЯ / ОБЗОР ==================== -->
-    <section id="view-overview" class="space-y-5">
-      <div class="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 class="text-[18px] font-semibold text-[#E6EAF0]">Сводка процессинга</h1>
-          <p class="text-[12px] text-[#8B93A1]">Объёмы за период, потоки Pay-In / Pay-Out, конверсия и ликвидность партнёров</p>
-        </div>
+    <!-- ==================== ОСНОВНОЙ КОНТЕЙНЕР ==================== -->
+    <main class="flex-1 min-w-0 w-full space-y-3.5">
 
-        <div class="flex flex-wrap items-center gap-3">
-          <div class="inline-flex rounded bg-[#12151A] border border-[#222730] p-0.5">
-            <button data-period="day" onclick="setPeriod('day')" class="period-btn px-3 py-1.5 rounded text-[12px] font-medium bg-[#1E242E] text-[#E6EAF0]">День</button>
-            <button data-period="week" onclick="setPeriod('week')" class="period-btn px-3 py-1.5 rounded text-[12px] font-medium text-[#8B93A1] hover:text-[#E6EAF0]">Неделя</button>
-            <button data-period="month" onclick="setPeriod('month')" class="period-btn px-3 py-1.5 rounded text-[12px] font-medium text-[#8B93A1] hover:text-[#E6EAF0]">Месяц</button>
+      <!-- ==================== РАЗДЕЛ 1: ОБЗОР ==================== -->
+      <section id="view-overview" class="space-y-3.5">
+        <!-- Панель периода + пересчёт -->
+        <div class="panel px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1 flex-wrap">
+            <span class="text-[11px] uppercase tracking-wider text-[#5A6475] mr-2">Период</span>
+            <button data-period="day" onclick="setPeriod('day')" class="period-btn px-2.5 py-1 text-[12px] rounded-[4px] border border-[#3B82F6] bg-[#3B82F6]/15 text-[#FFFFFF] font-medium">День</button>
+            <button data-period="week" onclick="setPeriod('week')" class="period-btn px-2.5 py-1 text-[12px] rounded-[4px] border border-[#262C36] bg-[#0E1115] text-[#8A94A6] hover:text-[#E6E9EE]">Неделя</button>
+            <button data-period="month" onclick="setPeriod('month')" class="period-btn px-2.5 py-1 text-[12px] rounded-[4px] border border-[#262C36] bg-[#0E1115] text-[#8A94A6] hover:text-[#E6E9EE]">Месяц</button>
           </div>
 
-          <div class="flex items-center gap-2 px-3 py-1.5 rounded bg-[#12151A] border border-[#222730] text-[12px]">
-            <span class="text-[#5E6675]">Обновление объёмов:</span>
-            <span id="volumeTimer" class="font-mono-num font-semibold text-[#E6EAF0]">20:00</span>
-            <button onclick="refreshVolumesNow()" class="btn-ghost px-2 py-0.5 text-[11px] ml-1">Обновить</button>
+          <div class="flex items-center gap-3 text-[12px] flex-wrap">
+            <span class="text-[#8A94A6]">Обновление объёмов через <span id="volumeTimer" class="mono font-semibold text-[#E6E9EE]">20:00</span></span>
+            <button onclick="refreshVolumesNow()" class="btn-ghost px-2.5 py-1 text-[12px]">Обновить</button>
+            <button onclick="openTokenModal()" class="btn-primary px-3 py-1 text-[12px]">Войти в личный кабинет</button>
           </div>
         </div>
-      </div>
 
-      <!-- KPI Grid -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="panel p-4 space-y-1.5">
-          <div class="text-[11px] uppercase tracking-wider text-[#5E6675]">Оборот за период</div>
-          <div id="kpiTotalRub" class="font-mono-num text-[24px] font-semibold text-[#E6EAF0]">0 ₽</div>
-          <div class="text-[11px] text-[#8B93A1] font-mono-num">≈ <span id="kpiTotalUsdt">0.00</span> USDT</div>
-        </div>
-
-        <div class="panel p-4 space-y-1.5">
-          <div class="text-[11px] uppercase tracking-wider text-[#5E6675]">Проведено заявок</div>
-          <div id="kpiDealsCount" class="font-mono-num text-[24px] font-semibold text-[#E6EAF0]">0</div>
-          <div id="kpiDealsSplit" class="text-[11px] text-[#8B93A1] font-mono-num">In: 0 / Out: 0</div>
-        </div>
-
-        <div class="panel p-4 space-y-1.5">
-          <div class="text-[11px] uppercase tracking-wider text-[#5E6675]">Конверсия и ср. чек</div>
-          <div class="flex items-baseline gap-2.5">
-            <span id="kpiConversion" class="font-mono-num text-[24px] font-semibold text-[#4ADE80]">0.0%</span>
-            <span id="kpiAvgCheck" class="font-mono-num text-[12px] text-[#8B93A1]">0 ₽</span>
-          </div>
-          <div id="kpiDisputes" class="text-[11px] text-[#8B93A1] font-mono-num">Споров: 0 · Ср. время: 4м 12с</div>
-        </div>
-
-        <div class="panel p-4 space-y-1.5">
-          <div class="text-[11px] uppercase tracking-wider text-[#5E6675]">Доход стола (спред)</div>
-          <div id="kpiProfitUsdt" class="font-mono-num text-[24px] font-semibold text-[#93C5FD]">0.00 USDT</div>
-          <div class="text-[11px] text-[#8B93A1] font-mono-num">Трейдеров онлайн: <span id="kpiTraders">148</span></div>
-        </div>
-      </div>
-
-      <!-- Flows bar -->
-      <div class="panel p-4 space-y-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2 text-[12px]">
-          <span class="text-[#4ADE80] font-medium">Вход (Pay-In): <span id="ratioInRub" class="font-mono-num">0 ₽</span> (<span id="ratioInText" class="font-mono-num">64%</span>)</span>
-          <span class="text-[#5E6675] text-[11px]">Шлюзы: СБП 99.9% · Карты РФ 97.4% · TRC-20 100%</span>
-          <span class="text-[#F29B84] font-medium">Выход (Pay-Out): <span id="ratioOutRub" class="font-mono-num">0 ₽</span> (<span id="ratioOutText" class="font-mono-num">36%</span>)</span>
-        </div>
-        <div class="w-full h-2 rounded bg-[#0B0D10] overflow-hidden flex">
-          <div id="ratioInBar" class="h-full bg-[#22C55E]" style="width:64%"></div>
-          <div id="ratioOutBar" class="h-full bg-[#E07A5F]" style="width:36%"></div>
-        </div>
-      </div>
-
-      <!-- Chart + Partners -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="lg:col-span-8 panel p-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="text-[14px] font-semibold text-[#E6EAF0]">Динамика потоков</h2>
-              <p id="chartSubtitle" class="text-[11px] text-[#5E6675]">Млн RUB</p>
+        <!-- KPI-сетка с плотными разделителями -->
+        <div class="panel overflow-hidden">
+          <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 divide-y md:divide-y-0 md:divide-x divide-[#1E232B]">
+            <div class="p-3.5">
+              <div class="text-[11px] uppercase tracking-wider text-[#8A94A6]">Оборот (RUB / USDT)</div>
+              <div id="kpiTotalRub" class="mono text-[19px] font-semibold text-[#E6E9EE] mt-1">0 ₽</div>
+              <div id="kpiTotalUsdt" class="mono text-[11px] text-[#5A6475] mt-0.5">0.00 USDT</div>
             </div>
-            <div class="flex items-center gap-4 text-[11px] text-[#8B93A1]">
-              <span class="flex items-center gap-1.5"><i class="w-3 h-0.5 bg-[#22C55E] inline-block"></i>Pay-In</span>
-              <span class="flex items-center gap-1.5"><i class="w-3 h-0.5 bg-[#E07A5F] inline-block"></i>Pay-Out</span>
+            <div class="p-3.5">
+              <div class="text-[11px] uppercase tracking-wider text-[#8A94A6]">Заявок закрыто</div>
+              <div id="kpiDealsCount" class="mono text-[19px] font-semibold text-[#E6E9EE] mt-1">0</div>
+              <div id="kpiDealsSplit" class="mono text-[11px] text-[#5A6475] mt-0.5">In: 0 / Out: 0</div>
+            </div>
+            <div class="p-3.5">
+              <div class="text-[11px] uppercase tracking-wider text-[#8A94A6]">Конверсия</div>
+              <div id="kpiConversion" class="mono text-[19px] font-semibold text-[#22C55E] mt-1">0.0%</div>
+              <div id="kpiDisputes" class="mono text-[11px] text-[#5A6475] mt-0.5">Споров: 0</div>
+            </div>
+            <div class="p-3.5">
+              <div class="text-[11px] uppercase tracking-wider text-[#8A94A6]">Ср. время обработки</div>
+              <div id="kpiAvgTime" class="mono text-[19px] font-semibold text-[#E6E9EE] mt-1">0м 00с</div>
+              <div id="kpiTraders" class="mono text-[11px] text-[#5A6475] mt-0.5">Трейдеров online: 0</div>
+            </div>
+            <div class="p-3.5 col-span-2 md:col-span-1">
+              <div class="text-[11px] uppercase tracking-wider text-[#8A94A6]">Прибыль (комиссия)</div>
+              <div id="kpiProfitUsdt" class="mono text-[19px] font-semibold text-[#E6E9EE] mt-1">0.00 USDT</div>
+              <div id="kpiSpreadAvg" class="mono text-[11px] text-[#22C55E] mt-0.5">Ср. спред: 1.80%</div>
             </div>
           </div>
-          <div id="volumeChart" class="w-full h-60"></div>
         </div>
 
-        <div class="lg:col-span-4 panel p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-[14px] font-semibold text-[#E6EAF0]">Партнёры и лимиты</h2>
-            <span class="text-[11px] text-[#5E6675]">Пул</span>
-          </div>
-          <div id="partnersList" class="divide-y divide-[#222730]"></div>
-        </div>
-      </div>
-
-      <!-- Recent operations -->
-      <div class="panel overflow-hidden">
-        <div class="px-4 py-3 border-b border-[#222730] flex items-center justify-between">
-          <h2 class="text-[14px] font-semibold text-[#E6EAF0]">Последние операции</h2>
-          <span class="text-[11px] text-[#5E6675] font-mono-num">8 записей</span>
-        </div>
-        <div class="overflow-x-auto">
-          <table>
-            <thead>
-              <tr>
-                <th>Время</th>
-                <th>ID</th>
-                <th>Тип</th>
-                <th>Партнёр</th>
-                <th>Метод</th>
-                <th class="text-right">Сумма RUB</th>
-                <th class="text-right">Курс</th>
-                <th class="text-right">USDT</th>
-                <th>Статус</th>
-              </tr>
-            </thead>
-            <tbody id="overviewRecentTable"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== 2. ЗАЯВКИ ==================== -->
-    <section id="view-orders" class="hidden space-y-5">
-      <div class="panel p-4 space-y-3">
-        <div class="flex flex-wrap items-end gap-3">
-          <div>
-            <label class="block text-[10px] uppercase tracking-wider text-[#5E6675] mb-1">Тип</label>
-            <div class="inline-flex rounded bg-[#0B0D10] border border-[#222730] p-0.5">
-              <button data-type="all" onclick="setTypeFilter('all')" class="type-btn px-3 py-1.5 rounded text-[12px] bg-[#1E242E] text-[#E6EAF0]">Все</button>
-              <button data-type="payin" onclick="setTypeFilter('payin')" class="type-btn px-3 py-1.5 rounded text-[12px] text-[#8B93A1]">Вход</button>
-              <button data-type="payout" onclick="setTypeFilter('payout')" class="type-btn px-3 py-1.5 rounded text-[12px] text-[#8B93A1]">Выход</button>
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-[10px] uppercase tracking-wider text-[#5E6675] mb-1">От (RUB)</label>
-            <input id="minAmountInput" type="number" min="500" max="500000" step="500" value="500" class="term-input font-mono-num w-28 px-3 py-1.5 text-[12px]" />
-          </div>
-
-          <div>
-            <label class="block text-[10px] uppercase tracking-wider text-[#5E6675] mb-1">До (RUB)</label>
-            <input id="maxAmountInput" type="number" min="500" max="500000" step="500" value="100000" class="term-input font-mono-num w-28 px-3 py-1.5 text-[12px]" />
-          </div>
-
-          <button onclick="applyFilter(true)" class="btn-primary px-4 py-1.5 text-[12px]">Применить</button>
-
-          <button id="pauseStreamBtn" onclick="toggleStream()" class="btn-ghost px-3 py-1.5 text-[12px] flex items-center gap-2">
-            <span id="streamDot" class="w-1.5 h-1.5 rounded-full bg-[#22C55E]"></span>
-            <span id="pauseStreamText">Пауза</span>
-          </button>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#222730]">
-          <div class="flex flex-wrap items-center gap-1.5">
-            <span class="text-[11px] text-[#5E6675] mr-1">Диапазон:</span>
-            <button onclick="applyPreset(500, 10000, this)" class="preset-btn btn-ghost px-2.5 py-1 text-[11px] font-mono-num">500–10 000</button>
-            <button onclick="applyPreset(10000, 20000, this)" class="preset-btn btn-ghost px-2.5 py-1 text-[11px] font-mono-num">10 000–20 000</button>
-            <button onclick="applyPreset(20000, 50000, this)" class="preset-btn btn-ghost px-2.5 py-1 text-[11px] font-mono-num">20 000–50 000</button>
-            <button onclick="applyPreset(500, 100000, this)" class="preset-btn preset-active btn-ghost px-2.5 py-1 text-[11px] font-mono-num">500–100 000</button>
-          </div>
-          <div class="text-[11px] text-[#8B93A1] font-mono-num">
-            Фильтр: <span id="activeFilterLabel" class="text-[#E6EAF0]">500 – 100 000 ₽</span> · Пул: <span id="totalPoolCountLabel" class="text-[#E6EAF0]">0</span> / Видно: <span id="visiblePoolCountLabel" class="text-[#E6EAF0]">0</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <!-- General pool -->
-        <div class="lg:col-span-7 panel overflow-hidden">
-          <div class="px-4 py-3 border-b border-[#222730] flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <h2 class="text-[14px] font-semibold text-[#E6EAF0]">Новые заявки (пул)</h2>
-              <span id="visiblePoolBadge" class="font-mono-num text-[11px] px-2 py-0.5 rounded bg-[#171B22] text-[#8B93A1]">0</span>
-            </div>
-            <span class="text-[11px] text-[#5E6675] font-mono-num">2.5–11с · TTL 12–38с</span>
-          </div>
-          <div id="poolContainer" class="divide-y divide-[#222730] min-h-[440px]"></div>
-        </div>
-
-        <!-- Accepted orders -->
-        <div class="lg:col-span-5 space-y-3">
-          <div class="panel px-4 py-3 flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <h2 class="text-[14px] font-semibold text-[#E6EAF0]">Принятые мной</h2>
-              <span id="mineBadge" class="font-mono-num text-[11px] px-2 py-0.5 rounded bg-[#171B22] text-[#4ADE80]">0</span>
-            </div>
-            <span class="text-[11px] text-[#5E6675]">Pay-In: PDF · Pay-Out: 10+15м</span>
-          </div>
-          <div id="mineContainer" class="space-y-3 min-h-[400px]"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== 3. МОЙ ПРОФИЛЬ ==================== -->
-    <section id="view-profile" class="hidden space-y-5">
-      <div class="panel p-5 flex flex-wrap items-center justify-between gap-4">
-        <div class="space-y-1">
-          <div class="flex items-center gap-2.5 flex-wrap">
-            <h1 class="text-[18px] font-semibold text-[#E6EAF0]">@vortex_trader</h1>
-            <span class="font-mono-num text-[11px] text-[#8B93A1]">ID: TR-40812</span>
-            <span class="tag-in px-2 py-0.5 rounded text-[10px] font-medium">Верифицирован</span>
-          </div>
-          <div class="text-[12px] text-[#8B93A1] font-mono-num">
-            Регистрация: 04.08.2026 · На площадке: 148 дней · Успешных: 98.4%
-          </div>
-        </div>
-
-        <div class="flex items-center gap-6">
-          <div>
-            <div class="text-[10px] uppercase tracking-wider text-[#5E6675]">Баланс USDT</div>
-            <div id="profileBalance" class="font-mono-num text-[22px] font-semibold text-[#E6EAF0]">12 450.00</div>
-          </div>
-          <div class="border-l border-[#222730] pl-6">
-            <div class="text-[10px] uppercase tracking-wider text-[#5E6675]">В холде (Pay-Out)</div>
-            <div id="profileFrozen" class="font-mono-num text-[22px] font-semibold text-[#F29B84]">0.00</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div class="panel p-4">
-          <div class="text-[10px] uppercase tracking-wider text-[#5E6675]">Всего сделок</div>
-          <div id="profTotalDeals" class="font-mono-num text-[20px] font-semibold text-[#E6EAF0] mt-1">0</div>
-        </div>
-        <div class="panel p-4">
-          <div class="text-[10px] uppercase tracking-wider text-[#5E6675]">Вход (Pay-In)</div>
-          <div id="profPayinDeals" class="font-mono-num text-[20px] font-semibold text-[#4ADE80] mt-1">0</div>
-        </div>
-        <div class="panel p-4">
-          <div class="text-[10px] uppercase tracking-wider text-[#5E6675]">Выход (Pay-Out)</div>
-          <div id="profPayoutDeals" class="font-mono-num text-[20px] font-semibold text-[#F29B84] mt-1">0</div>
-        </div>
-        <div class="panel p-4">
-          <div class="text-[10px] uppercase tracking-wider text-[#5E6675]">Оборот трейдера</div>
-          <div id="profTurnover" class="font-mono-num text-[20px] font-semibold text-[#E6EAF0] mt-1">0 ₽</div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <div class="lg:col-span-7 panel overflow-hidden">
-          <div class="px-4 py-3 border-b border-[#222730] flex items-center justify-between">
-            <h2 class="text-[14px] font-semibold text-[#E6EAF0]">Привязанные реквизиты</h2>
-            <span class="text-[11px] text-[#5E6675]">Подставляются в Pay-Out</span>
-          </div>
-          <div id="savedRequisitesList" class="divide-y divide-[#222730]"></div>
-        </div>
-
-        <div class="lg:col-span-5 panel p-4 space-y-3">
-          <h2 class="text-[14px] font-semibold text-[#E6EAF0]">Добавить реквизит</h2>
-          <form onsubmit="addRequisite(event)" class="space-y-3">
-            <div>
-              <label class="block text-[11px] text-[#8B93A1] mb-1">Телефон СБП или карта</label>
-              <input id="reqNumber" type="text" required placeholder="+7 999 123-45-67" class="term-input font-mono-num w-full px-3 py-2 text-[12px]" />
-            </div>
-            <div class="grid grid-cols-2 gap-3">
+        <!-- График + Потоки и ликвидность -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-3.5">
+          <!-- Чистый SVG линейный график -->
+          <div class="xl:col-span-7 panel p-3.5 flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#1E232B]">
               <div>
-                <label class="block text-[11px] text-[#8B93A1] mb-1">Банк</label>
-                <select id="reqBank" class="term-input w-full px-3 py-2 text-[12px]">
-                  <option value="СБП · Т-Банк">СБП · Т-Банк</option>
-                  <option value="СБП · Сбербанк">СБП · Сбербанк</option>
-                  <option value="СБП · Альфа-Банк">СБП · Альфа-Банк</option>
-                  <option value="СБП · ВТБ">СБП · ВТБ</option>
-                  <option value="СБП · Райффайзен">СБП · Райффайзен</option>
-                  <option value="СБП · Озон Банк">СБП · Озон Банк</option>
-                </select>
+                <h2 class="text-[13px] font-semibold text-[#E6E9EE]">Динамика оборота</h2>
+                <p id="chartSubtitle" class="text-[11px] text-[#5A6475]">Млн RUB по интервалам</p>
               </div>
-              <div>
-                <label class="block text-[11px] text-[#8B93A1] mb-1">Лимит / день (RUB)</label>
-                <input id="reqLimit" type="number" min="10000" step="10000" value="300000" required class="term-input font-mono-num w-full px-3 py-2 text-[12px]" />
+              <div class="flex items-center gap-4 text-[11px] text-[#8A94A6]">
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-[2px] bg-[#22C55E] inline-block"></span>Pay-In</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-[2px] bg-[#E07A5F] inline-block"></span>Pay-Out</span>
               </div>
             </div>
-            <div>
-              <label class="block text-[11px] text-[#8B93A1] mb-1">ФИО получателя</label>
-              <input id="reqHolder" type="text" required placeholder="Соколов Д. А." class="term-input w-full px-3 py-2 text-[12px]" />
+            <div id="volumeChart" class="w-full h-56 mt-3"></div>
+          </div>
+
+          <!-- Потоки и ликвидность -->
+          <div class="xl:col-span-5 panel p-3.5 space-y-3.5">
+            <div class="flex items-center justify-between pb-2.5 border-b border-[#1E232B]">
+              <h2 class="text-[13px] font-semibold text-[#E6E9EE]">Потоки и ликвидность</h2>
+              <span class="text-[11px] text-[#5A6475]">Live</span>
             </div>
-            <button type="submit" class="btn-primary w-full py-2 text-[12px]">Сохранить реквизит</button>
-          </form>
-        </div>
-      </div>
 
-      <div class="panel overflow-hidden">
-        <div class="px-4 py-3 border-b border-[#222730] flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2">
-            <h2 class="text-[14px] font-semibold text-[#E6EAF0]">История сделок</h2>
-            <span id="historyCountLabel" class="font-mono-num text-[11px] text-[#8B93A1]">0</span>
-          </div>
-          <div class="inline-flex rounded bg-[#0B0D10] border border-[#222730] p-0.5">
-            <button data-hfilter="all" onclick="setHistoryFilter('all')" class="hfilter-btn px-2.5 py-1 rounded text-[11px] bg-[#1E242E] text-[#E6EAF0]">Все</button>
-            <button data-hfilter="payin" onclick="setHistoryFilter('payin')" class="hfilter-btn px-2.5 py-1 rounded text-[11px] text-[#8B93A1]">Вход</button>
-            <button data-hfilter="payout" onclick="setHistoryFilter('payout')" class="hfilter-btn px-2.5 py-1 rounded text-[11px] text-[#8B93A1]">Выход</button>
-          </div>
-        </div>
-        <div class="overflow-x-auto">
-          <table>
-            <thead>
-              <tr>
-                <th>Время</th>
-                <th>ID</th>
-                <th>Тип</th>
-                <th>Партнёр</th>
-                <th class="text-right">Сумма RUB</th>
-                <th class="text-right">Курс</th>
-                <th class="text-right">USDT</th>
-                <th>Статус</th>
-              </tr>
-            </thead>
-            <tbody id="historyTableBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-  </main>
+            <!-- Соотношение Pay-In vs Pay-Out -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-[12px]">
+                <span class="text-[#22C55E] font-medium">Pay-In: <span id="ratioInText" class="mono">64.0%</span></span>
+                <span class="text-[#E07A5F] font-medium">Pay-Out: <span id="ratioOutText" class="mono">36.0%</span></span>
+              </div>
+              <div class="w-full h-2 bg-[#0E1115] border border-[#222730] flex overflow-hidden" style="border-radius:2px;">
+                <div id="ratioInBar" class="h-full bg-[#22C55E]/80" style="width:64%"></div>
+                <div id="ratioOutBar" class="h-full bg-[#E07A5F]/80" style="width:36%"></div>
+              </div>
+              <div class="flex items-center justify-between text-[11px] text-[#5A6475] mono">
+                <span id="ratioInRub">0 ₽</span>
+                <span id="ratioOutRub">0 ₽</span>
+              </div>
+            </div>
 
-  <!-- ==================== PDF MODAL ==================== -->
-  <div id="pdfModal" class="fixed inset-0 z-50 bg-black/75 hidden items-center justify-center p-4">
-    <div class="panel max-w-md w-full p-5 space-y-4">
-      <div class="flex items-start justify-between border-b border-[#222730] pb-3">
+            <!-- Распределение по методам -->
+            <div class="space-y-2 pt-2 border-t border-[#1E232B]">
+              <div class="text-[11px] uppercase tracking-wider text-[#5A6475]">Методы оплаты</div>
+              <div id="methodsList" class="space-y-2"></div>
+            </div>
+
+            <!-- Статус шлюзов -->
+            <div class="space-y-1.5 pt-2 border-t border-[#1E232B]">
+              <div class="text-[11px] uppercase tracking-wider text-[#5A6475]">Статус шлюзов</div>
+              <div class="grid grid-cols-3 gap-2 text-[11px]">
+                <div class="nested px-2 py-1.5 flex items-center justify-between">
+                  <span class="text-[#8A94A6]">СБП</span>
+                  <span class="mono text-[#22C55E]">UP 99.9%</span>
+                </div>
+                <div class="nested px-2 py-1.5 flex items-center justify-between">
+                  <span class="text-[#8A94A6]">Card RU</span>
+                  <span class="mono text-[#22C55E]">UP 99.4%</span>
+                </div>
+                <div class="nested px-2 py-1.5 flex items-center justify-between">
+                  <span class="text-[#8A94A6]">TRC-20</span>
+                  <span class="mono text-[#22C55E]">UP 100%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Таблица последних операций -->
+        <div class="panel overflow-hidden">
+          <div class="px-3.5 py-2.5 border-b border-[#222730] flex items-center justify-between">
+            <h2 class="text-[13px] font-semibold text-[#E6E9EE]">Последние операции</h2>
+            <span class="text-[11px] text-[#5A6475]">Показано последних: 8</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table>
+              <thead>
+                <tr>
+                  <th>Время</th>
+                  <th>ID заявки</th>
+                  <th>Тип</th>
+                  <th>Партнёр</th>
+                  <th>Метод</th>
+                  <th class="text-right">Сумма RUB</th>
+                  <th class="text-right">Курс</th>
+                  <th class="text-right">USDT</th>
+                  <th>Статус</th>
+                </tr>
+              </thead>
+              <tbody id="overviewRecentTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== РАЗДЕЛ 2: ЗАЯВКИ ==================== -->
+      <section id="view-orders" class="hidden space-y-3.5">
+        <!-- Панель фильтров -->
+        <div class="panel p-3">
+          <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+            <div class="flex flex-wrap items-end gap-2.5">
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider text-[#5A6475] mb-1">Тип</label>
+                <div class="inline-flex nested p-0.5 gap-0.5">
+                  <button data-type="all" onclick="setTypeFilter('all')" class="type-btn px-2.5 py-1 text-[12px] rounded-[3px] bg-[#222730] text-[#E6E9EE] font-medium">Все</button>
+                  <button data-type="payin" onclick="setTypeFilter('payin')" class="type-btn px-2.5 py-1 text-[12px] rounded-[3px] text-[#8A94A6] hover:text-[#E6E9EE]">Вход</button>
+                  <button data-type="payout" onclick="setTypeFilter('payout')" class="type-btn px-2.5 py-1 text-[12px] rounded-[3px] text-[#8A94A6] hover:text-[#E6E9EE]">Выход</button>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider text-[#5A6475] mb-1">Сумма от (RUB)</label>
+                <input id="minAmountInput" type="number" min="500" max="500000" step="500" value="500" class="input-base mono w-28 sm:w-32 px-2.5 py-1 text-[12px]" />
+              </div>
+
+              <div>
+                <label class="block text-[10px] uppercase tracking-wider text-[#5A6475] mb-1">Сумма до (RUB)</label>
+                <input id="maxAmountInput" type="number" min="500" max="500000" step="500" value="500000" class="input-base mono w-28 sm:w-32 px-2.5 py-1 text-[12px]" />
+              </div>
+
+              <button onclick="applyFilter(true)" class="btn-primary px-3 py-1.5 text-[12px]">Применить</button>
+
+              <button id="pauseStreamBtn" onclick="toggleStream()" class="btn-ghost px-2.5 py-1.5 text-[12px] flex items-center gap-1.5">
+                <span id="streamDot" class="w-1.5 h-1.5 rounded-full bg-[#22C55E]"></span>
+                <span id="pauseStreamText">Пауза</span>
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[10px] uppercase tracking-wider text-[#5A6475] mr-1">Пресеты:</span>
+              <button onclick="applyPreset(500, 10000, this)" class="preset-btn btn-ghost px-2 py-1 text-[11px] mono">500–10 000</button>
+              <button onclick="applyPreset(10000, 50000, this)" class="preset-btn btn-ghost px-2 py-1 text-[11px] mono">10 000–50 000</button>
+              <button onclick="applyPreset(500, 100000, this)" class="preset-btn btn-ghost px-2 py-1 text-[11px] mono">500–100 000</button>
+              <button onclick="applyPreset(500, 500000, this)" class="preset-btn preset-active btn-ghost px-2 py-1 text-[11px]">Все</button>
+            </div>
+          </div>
+
+          <div class="mt-2.5 pt-2 border-t border-[#1E232B] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#5A6475]">
+            <div>Фильтр: <span id="activeFilterLabel" class="mono text-[#E6E9EE]">500 – 500 000 ₽ • Все</span></div>
+            <div>Всего в пуле: <span id="totalPoolCountLabel" class="mono text-[#E6E9EE]">0</span> • Показано: <span id="visiblePoolCountLabel" class="mono text-[#E6E9EE]">0</span></div>
+          </div>
+        </div>
+
+        <!-- Две рабочие колонки -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
+          <!-- Слева: Общий пул -->
+          <div class="lg:col-span-7 panel overflow-hidden">
+            <div class="px-3.5 py-2.5 border-b border-[#222730] bg-[#0E1115] flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <h2 class="text-[13px] font-semibold text-[#E6E9EE]">Общий пул</h2>
+                <span id="visiblePoolBadge" class="mono text-[11px] px-1.5 py-0.2 bg-[#1A1F27] border border-[#262C36] text-[#E6E9EE] rounded-[3px]">0</span>
+              </div>
+              <span class="text-[11px] text-[#5A6475]">Интервал 2.5–9с • TTL 45–180с</span>
+            </div>
+            <div id="poolContainer" class="p-2.5 space-y-2 min-h-[420px]"></div>
+          </div>
+
+          <!-- Справа: В работе -->
+          <div class="lg:col-span-5 panel overflow-hidden">
+            <div class="px-3.5 py-2.5 border-b border-[#222730] bg-[#0E1115] flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <h2 class="text-[13px] font-semibold text-[#E6E9EE]">В работе</h2>
+                <span id="mineBadge" class="mono text-[11px] px-1.5 py-0.2 bg-[#3B82F6]/15 border border-[#3B82F6]/40 text-[#3B82F6] rounded-[3px]">0</span>
+              </div>
+              <span class="text-[11px] text-[#5A6475]">Pay-In: PDF • Pay-Out: 10+15м</span>
+            </div>
+            <div id="mineContainer" class="p-2.5 space-y-2.5 min-h-[420px]"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== РАЗДЕЛ 3: ПРОФИЛЬ ==================== -->
+      <section id="view-profile" class="hidden space-y-3.5">
+        <!-- Карточка трейдера -->
+        <div class="panel overflow-hidden">
+          <div class="p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#1E232B]">
+            <div class="flex items-center gap-3.5">
+              <div class="w-11 h-11 rounded-[4px] bg-[#1A1F27] border border-[#262C36] flex items-center justify-center mono text-[14px] font-bold text-[#E6E9EE]">
+                VP
+              </div>
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h2 class="text-[15px] font-semibold text-[#E6E9EE]">@vortex_trader</h2>
+                  <span class="mono text-[11px] text-[#5A6475]">ID: TR-40812</span>
+                  <span class="text-[10px] px-1.5 py-0.5 tag-in uppercase font-semibold">Верифицирован</span>
+                </div>
+                <div class="text-[12px] text-[#8A94A6] mt-0.5 flex flex-wrap gap-x-4 gap-y-0.5">
+                  <span>На площадке: <b class="mono text-[#E6E9EE]">148 дн.</b></span>
+                  <span>Рейтинг: <b class="mono text-[#E6E9EE]">4.96</b></span>
+                  <span>Траст-фактор: <b class="mono text-[#22C55E]">98.4%</b></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <div class="nested px-3.5 py-2 min-w-[140px]">
+                <div class="text-[10px] uppercase tracking-wider text-[#5A6475]">Баланс USDT</div>
+                <div id="profileBalance" class="mono text-[17px] font-semibold text-[#E6E9EE] mt-0.5">12 450.00</div>
+              </div>
+              <div class="nested px-3.5 py-2 min-w-[140px]">
+                <div class="text-[10px] uppercase tracking-wider text-[#5A6475]">Заморожено</div>
+                <div id="profileFrozen" class="mono text-[17px] font-semibold text-[#E07A5F] mt-0.5">0.00</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-[#1E232B] text-[12px]">
+            <div class="px-3.5 py-2.5 flex items-center justify-between">
+              <span class="text-[#8A94A6]">Всего сделок</span>
+              <span id="profTotalDeals" class="mono font-semibold text-[#E6E9EE]">0</span>
+            </div>
+            <div class="px-3.5 py-2.5 flex items-center justify-between">
+              <span class="text-[#8A94A6]">Вход (Pay-In)</span>
+              <span id="profPayinDeals" class="mono font-semibold text-[#22C55E]">0</span>
+            </div>
+            <div class="px-3.5 py-2.5 flex items-center justify-between">
+              <span class="text-[#8A94A6]">Выход (Pay-Out)</span>
+              <span id="profPayoutDeals" class="mono font-semibold text-[#E07A5F]">0</span>
+            </div>
+            <div class="px-3.5 py-2.5 flex items-center justify-between">
+              <span class="text-[#8A94A6]">Оборот трейдера</span>
+              <span id="profTurnover" class="mono font-semibold text-[#E6E9EE]">0 ₽</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Управление реквизитами -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-3.5">
+          <div class="xl:col-span-7 panel overflow-hidden">
+            <div class="px-3.5 py-2.5 border-b border-[#222730] bg-[#0E1115] flex items-center justify-between">
+              <h3 class="text-[13px] font-semibold text-[#E6E9EE]">Привязанные реквизиты</h3>
+              <span class="text-[11px] text-[#5A6475]">Используются в Pay-Out</span>
+            </div>
+            <div id="savedRequisitesList" class="divide-y divide-[#1E232B]"></div>
+          </div>
+
+          <div class="xl:col-span-5 panel p-3.5">
+            <h3 class="text-[13px] font-semibold text-[#E6E9EE] pb-2.5 border-b border-[#1E232B] mb-3">Добавить реквизит</h3>
+            <form onsubmit="addRequisite(event)" class="space-y-2.5">
+              <div>
+                <label class="block text-[11px] text-[#8A94A6] mb-1">Телефон СБП или номер карты</label>
+                <input id="reqNumber" type="text" required placeholder="+7 999 123-45-67" class="input-base mono w-full px-2.5 py-1.5 text-[12px]" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[11px] text-[#8A94A6] mb-1">Банк</label>
+                  <select id="reqBank" class="input-base w-full px-2.5 py-1.5 text-[12px]">
+                    <option value="СБП • Т-Банк">СБП • Т-Банк</option>
+                    <option value="СБП • Сбербанк">СБП • Сбербанк</option>
+                    <option value="СБП • Альфа-Банк">СБП • Альфа-Банк</option>
+                    <option value="СБП • ВТБ">СБП • ВТБ</option>
+                    <option value="СБП • Райффайзен">СБП • Райффайзен</option>
+                    <option value="СБП • Озон Банк">СБП • Озон Банк</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] text-[#8A94A6] mb-1">Дневной лимит (RUB)</label>
+                  <input id="reqLimit" type="number" min="10000" step="10000" value="300000" required class="input-base mono w-full px-2.5 py-1.5 text-[12px]" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-[11px] text-[#8A94A6] mb-1">ФИО получателя</label>
+                <input id="reqHolder" type="text" required placeholder="Иванов Иван И." class="input-base w-full px-2.5 py-1.5 text-[12px]" />
+              </div>
+              <button type="submit" class="btn-primary w-full py-2 text-[12px]">Сохранить реквизит</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- История завершённых сделок -->
+        <div class="panel overflow-hidden">
+          <div class="px-3.5 py-2.5 border-b border-[#222730] bg-[#0E1115] flex items-center justify-between">
+            <h3 class="text-[13px] font-semibold text-[#E6E9EE]">История сделок трейдера</h3>
+            <span id="historyCountLabel" class="mono text-[11px] text-[#5A6475]">Всего: 0</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table>
+              <thead>
+                <tr>
+                  <th>Время</th>
+                  <th>ID</th>
+                  <th>Тип</th>
+                  <th>Партнёр</th>
+                  <th class="text-right">Сумма RUB</th>
+                  <th class="text-right">Курс</th>
+                  <th class="text-right">USDT</th>
+                  <th>Статус</th>
+                </tr>
+              </thead>
+              <tbody id="historyTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== МОДАЛЬНОЕ ОКНО: АВТОРИЗАЦИЯ ПО ТОКЕНУ ==================== -->
+  <div id="tokenModal" class="fixed inset-0 z-50 bg-black/75 hidden items-center justify-center p-4">
+    <div class="panel max-w-md w-full p-4 space-y-3.5">
+      <div class="flex items-start justify-between pb-2.5 border-b border-[#1E232B]">
         <div>
-          <h3 class="text-[15px] font-semibold text-[#E6EAF0]">Прикрепить чек (строго PDF)</h3>
-          <p class="font-mono-num text-[12px] text-[#8B93A1] mt-0.5">
-            <span id="pdfModalOrderId" class="text-[#E6EAF0]"></span> · <span id="pdfModalAmount" class="text-[#4ADE80]"></span>
+          <h3 class="text-[14px] font-semibold text-[#E6E9EE]">Доступ недоступен без авторизации токена</h3>
+          <p class="text-[12px] text-[#8A94A6] mt-0.5">
+            Просмотр пула открыт всем, но принятие заявок и работа в личном кабинете требуют токен доступа.
           </p>
         </div>
-        <button onclick="closePdfModal()" class="text-[#8B93A1] hover:text-[#E6EAF0] text-[20px] leading-none">&times;</button>
+        <button onclick="closeTokenModal()" class="text-[#5A6475] hover:text-[#E6E9EE] text-[16px] leading-none px-1">&times;</button>
       </div>
 
-      <div class="border border-dashed border-[#2E3542] bg-[#0B0D10] rounded p-4 text-center space-y-2">
-        <div class="text-[12px] text-[#E6EAF0]">Выберите банковский чек в формате <b>.pdf</b></div>
-        <div class="text-[11px] text-[#5E6675]">Скриншоты и изображения (JPG, PNG, WEBP) отклоняются</div>
+      <div class="space-y-2">
+        <label class="block text-[11px] text-[#8A94A6]">Токен авторизации</label>
+        <input id="authTokenInput" type="password" placeholder="Введите токен доступа..." class="input-base mono w-full px-2.5 py-2 text-[12px]" />
+        <div id="tokenErrorBox" class="hidden px-3 py-2 nested border-[#EF4444]/50 text-[#EF4444] text-[12px]">
+          Неверный или пустой токен. Принятие заявок недоступно без авторизации токена.
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 pt-1">
+        <button onclick="closeTokenModal()" class="btn-ghost flex-1 py-2 text-[12px]">Закрыть</button>
+        <button onclick="submitTokenAuth()" class="btn-primary flex-1 py-2 text-[12px]">Войти по токену</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== МОДАЛЬНОЕ ОКНО: ЗАГРУЗКА СТРОГО PDF (PAY-IN) ==================== -->
+  <div id="pdfModal" class="fixed inset-0 z-50 bg-black/70 hidden items-center justify-center p-4">
+    <div class="panel max-w-md w-full p-4 space-y-3.5">
+      <div class="flex items-start justify-between pb-2.5 border-b border-[#1E232B]">
+        <div>
+          <h3 class="text-[14px] font-semibold text-[#E6E9EE]">Подтверждение оплаты</h3>
+          <p class="text-[12px] text-[#8A94A6] mt-0.5">
+            Заявка <span id="pdfModalOrderId" class="mono text-[#E6E9EE]"></span> • <span id="pdfModalAmount" class="mono text-[#22C55E]"></span>
+          </p>
+        </div>
+        <button onclick="closePdfModal()" class="text-[#5A6475] hover:text-[#E6E9EE] text-[16px] leading-none px-1">&times;</button>
+      </div>
+
+      <div class="nested p-4 border-dashed text-center space-y-2">
+        <div class="text-[12px] font-medium text-[#E6E9EE]">Загрузите банковский чек строго в формате PDF</div>
+        <div class="text-[11px] text-[#5A6475]">Скриншоты и изображения (JPG, PNG, WEBP) не принимаются</div>
         <input id="pdfFileInput" type="file" accept=".pdf,application/pdf" onchange="handlePdfSelect(event)"
-          class="block w-full pt-2 text-[11px] text-[#8B93A1] file:mr-3 file:py-1 file:px-2.5 file:rounded file:border file:border-[#2E3542] file:bg-[#171B22] file:text-[#E6EAF0] cursor-pointer" />
+          class="block w-full text-[11px] text-[#8A94A6] file:mr-2.5 file:py-1 file:px-2.5 file:rounded-[3px] file:border file:border-[#262C36] file:bg-[#171B22] file:text-[#E6E9EE] file:text-[11px] cursor-pointer" />
       </div>
 
-      <div id="pdfErrorBox" class="hidden px-3 py-2 rounded tag-out text-[12px]">
-        Отклонено: принимаются только файлы <b>.pdf</b>. Скриншоты не подходят.
-      </div>
-      <div id="pdfSuccessBox" class="hidden px-3 py-2 rounded tag-in text-[12px]">
-        Принято: <span id="pdfFileName" class="font-mono-num font-semibold"></span>
+      <div id="pdfErrorBox" class="hidden px-3 py-2 nested border-[#EF4444]/50 text-[#EF4444] text-[12px]">
+        Ошибка: принимаются только файлы формата PDF. Скриншоты не подходят.
       </div>
 
-      <div class="flex items-center gap-2.5 pt-1">
+      <div id="pdfSuccessBox" class="hidden px-3 py-2 nested border-[#22C55E]/40 text-[#22C55E] text-[12px]">
+        Файл проверен: <span id="pdfFileName" class="mono font-semibold"></span>
+      </div>
+
+      <div class="flex items-center gap-2 pt-1">
         <button onclick="closePdfModal()" class="btn-ghost flex-1 py-2 text-[12px]">Отмена</button>
         <button id="submitPdfBtn" onclick="submitPdfProof()" disabled class="btn-primary flex-1 py-2 text-[12px]">Отправить чек</button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== SOURCE CODE MODAL ==================== -->
-  <div id="codeModal" class="fixed inset-0 z-50 bg-black/80 hidden items-center justify-center p-4">
-    <div class="panel max-w-4xl w-full max-h-[85vh] flex flex-col overflow-hidden">
-      <div class="px-4 py-3 border-b border-[#222730] flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <span class="text-[13px] font-semibold text-[#E6EAF0]">Исходный код — vortex_pay_demo.html</span>
-          <span class="text-[11px] text-[#5E6675] font-mono-num">single-file</span>
-        </div>
-        <div class="flex items-center gap-2">
-          <button onclick="copySourceCode(this)" class="btn-ghost px-3 py-1 text-[11px]">Копировать код</button>
-          <button onclick="closeCodeModal()" class="text-[#8B93A1] hover:text-[#E6EAF0] text-[20px] leading-none px-1">&times;</button>
-        </div>
-      </div>
-      <pre id="sourceCodePre" class="flex-1 overflow-auto p-4 font-mono-num text-[11px] text-[#C5CCD6] bg-[#0B0D10] m-0"></pre>
-    </div>
-  </div>
-
-  <!-- TOASTS -->
-  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+  <!-- КОНТЕЙНЕР УВЕДОМЛЕНИЙ -->
+  <div id="toastContainer" class="fixed bottom-3 right-3 z-50 flex flex-col gap-1.5 max-w-xs w-[calc(100%-1.5rem)] pointer-events-none"></div>
 
   <script>
-    const STORAGE_KEY = 'vortex_pizdaty_snow_v1';
+    // ==================== КОНСТАНТЫ И СПРАВОЧНИКИ ====================
+    const STORAGE_KEY = 'vortex_pay_terminal_v2';
     const MERCHANTS = ['1Win', 'Pin-Up', 'Mostbet', 'Vavada', 'Stake', 'Melbet'];
-    const SBP_BANKS = ['СБП · Т-Банк', 'СБП · Сбербанк', 'СБП · Альфа-Банк', 'СБП · ВТБ', 'СБП · Райффайзен', 'СБП · Озон Банк'];
+    const SBP_BANKS = ['СБП • Т-Банк', 'СБП • Сбербанк', 'СБП • Альфа-Банк', 'СБП • ВТБ', 'СБП • Райффайзен', 'СБП • Озон Банк'];
     const TRADER_NICKS = ['@kripto_volk', '@artem_sbp', '@dark_trader', '@moscow_p2p', '@fast_ex', '@neo_exchange', '@alex_payin', '@nord_otc'];
     const FIRST_NAMES = ['Александр', 'Дмитрий', 'Максим', 'Сергей', 'Андрей', 'Алексей', 'Артём', 'Илья', 'Кирилл', 'Михаил'];
     const LAST_NAMES = ['Смирнов', 'Иванов', 'Кузнецов', 'Соколов', 'Попов', 'Лебедев', 'Козлов', 'Новиков', 'Морозов', 'Петров'];
 
-    const PARTNERS_DATA = [
-      { name: '1Win', share: 32, conv: '95.4%', limit: '4.2M ₽' },
-      { name: 'Pin-Up', share: 24, conv: '94.1%', limit: '3.1M ₽' },
-      { name: 'Mostbet', share: 19, conv: '93.8%', limit: '2.5M ₽' },
-      { name: 'Vavada', share: 15, conv: '94.9%', limit: '1.9M ₽' },
-      { name: 'Stake', share: 10, conv: '92.6%', limit: '1.4M ₽' }
+    const METHODS_DATA = [
+      { name: 'СБП (Мультибанк)', share: 58, conv: '95.1%' },
+      { name: 'Карты РФ (C2C)', share: 31, conv: '92.4%' },
+      { name: 'Межбанк / QR', share: 11, conv: '96.8%' }
     ];
 
     const PERIOD_DATA = {
       day: {
-        label: 'Млн RUB по часам (сутки)',
+        label: 'Млн RUB по часам (текущие сутки)',
         payinRub: 11820400, payoutRub: 6629800, conv: 94.2, avgTime: '4м 12с', traders: 148, disputes: 14, dealsIn: 812, dealsOut: 472, profitPct: 0.018,
         labels: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00', '23:59'],
         inSeries: [1.1, 0.7, 1.4, 2.3, 2.6, 2.1, 1.6],
@@ -637,13 +708,14 @@
       }
     };
 
+    // ==================== СОСТОЯНИЕ ====================
     function createDefaultState() {
       return {
         currentPage: 'overview',
         period: 'day',
-        historyFilter: 'all',
         isStreaming: true,
-        snowEnabled: true,
+        isAuthorized: false,
+        authToken: '',
         baseRate: 96.40,
         volumeCountdown: 20 * 60,
         extraPayinRub: 0,
@@ -652,10 +724,10 @@
         extraDealsOut: 0,
         traderBalance: 12450.00,
         orderSeq: 85100,
-        filter: { min: 500, max: 100000, type: 'all' },
+        filter: { min: 500, max: 500000, type: 'all' },
         savedRequisites: [
-          { id: 'req-1', number: '+7 916 542-18-90', bank: 'СБП · Т-Банк', holder: 'Соколов Д. А.', limit: 300000, active: true },
-          { id: 'req-2', number: '+7 926 301-74-22', bank: 'СБП · Сбербанк', holder: 'Соколов Д. А.', limit: 500000, active: true }
+          { id: 'req-1', number: '+7 916 542-18-90', bank: 'СБП • Т-Банк', holder: 'Соколов Д. А.', limit: 300000, active: true },
+          { id: 'req-2', number: '+7 926 301-74-22', bank: 'СБП • Сбербанк', holder: 'Соколов Д. А.', limit: 500000, active: true }
         ],
         allOrders: [],
         mine: [],
@@ -685,15 +757,35 @@
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     }
 
-    function resetDemoState() {
-      localStorage.removeItem(STORAGE_KEY);
-      state = createDefaultState();
-      for (let i = 0; i < 6; i++) spawnOrder(true);
-      syncSnowButton();
-      renderAll();
-      showToast('Демо-данные сброшены', 'info');
+    // ==================== АВТОРИЗАЦИЯ ТОКЕНОМ ====================
+    function openTokenModal() {
+      document.getElementById('authTokenInput').value = state.authToken || '';
+      document.getElementById('tokenErrorBox').classList.add('hidden');
+      const m = document.getElementById('tokenModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
     }
 
+    function closeTokenModal() {
+      const m = document.getElementById('tokenModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function submitTokenAuth() {
+      const token = document.getElementById('authTokenInput').value.trim();
+      if (!token || token.length < 6) {
+        document.getElementById('tokenErrorBox').classList.remove('hidden');
+        return;
+      }
+      state.isAuthorized = true;
+      state.authToken = token;
+      saveState();
+      closeTokenModal();
+      showToast('Токен принят, авторизация выполнена', 'success');
+    }
+
+    // ==================== УТИЛИТЫ ====================
     const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
     const randFloat = (min, max) => Math.random() * (max - min) + min;
     const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
@@ -706,9 +798,10 @@
       const box = document.getElementById('toastContainer');
       const borderCol = { info: '#3B82F6', success: '#22C55E', out: '#E07A5F', err: '#EF4444' }[tone] || '#3B82F6';
       const el = document.createElement('div');
-      el.className = 'pointer-events-auto bg-[#12151A] border border-[#222730] rounded px-3.5 py-2.5 text-[12px] text-[#E6EAF0]';
-      el.style.borderLeft = `3px solid ${borderCol}`;
-      el.innerHTML = html;
+      el.className = 'pointer-events-auto bg-[#12151A] border border-[#262C36] px-3 py-2 text-[12px] text-[#E6E9EE] flex items-center gap-2';
+      el.style.borderRadius = '4px';
+      el.style.borderLeft = `2px solid ${borderCol}`;
+      el.innerHTML = `<span>${html}</span>`;
       box.appendChild(el);
       setTimeout(() => {
         el.style.transition = 'opacity 0.25s ease';
@@ -728,98 +821,21 @@
       document.body.removeChild(ta);
       if (btn) {
         const old = btn.textContent;
-        btn.textContent = 'OK';
-        setTimeout(() => { btn.textContent = old; }, 1100);
+        btn.classList.add('copied-state');
+        btn.textContent = 'Скопировано';
+        setTimeout(() => { btn.classList.remove('copied-state'); btn.textContent = old; }, 1200);
       }
-      showToast(`Скопировано: <span class="font-mono-num">${text}</span>`, 'success');
+      showToast(`Скопировано: <span class="mono">${text}</span>`, 'success');
     }
 
-    // ==================== SUBTLE NEW YEAR SNOW ====================
-    let flakes = [];
-    function initSnow() {
-      const canvas = document.getElementById('snowCanvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      function resize() {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-      }
-      resize();
-      window.addEventListener('resize', resize);
-
-      const count = Math.min(65, Math.max(28, Math.floor(window.innerWidth / 28)));
-      flakes = Array.from({ length: count }, () => ({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        r: randFloat(0.9, 2.3),
-        vy: randFloat(0.25, 0.85),
-        vx: randFloat(-0.22, 0.22),
-        alpha: randFloat(0.12, 0.36),
-        phase: Math.random() * Math.PI * 2
-      }));
-
-      function draw() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        if (state.snowEnabled) {
-          for (const f of flakes) {
-            f.phase += 0.012;
-            f.y += f.vy;
-            f.x += f.vx + Math.sin(f.phase) * 0.18;
-            if (f.y > canvas.height + 6) { f.y = -6; f.x = Math.random() * canvas.width; }
-            if (f.x > canvas.width + 6) f.x = -6;
-            if (f.x < -6) f.x = canvas.width + 6;
-            ctx.beginPath();
-            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(226, 236, 250, ${f.alpha})`;
-            ctx.fill();
-          }
-        }
-        requestAnimationFrame(draw);
-      }
-      draw();
-    }
-
-    function toggleSnow() {
-      state.snowEnabled = !state.snowEnabled;
-      saveState();
-      syncSnowButton();
-      showToast(state.snowEnabled ? 'Снег включён' : 'Снег выключен', 'info');
-    }
-
-    function syncSnowButton() {
-      const dot = document.getElementById('snowDot');
-      const btn = document.getElementById('snowToggleBtn');
-      if (!dot || !btn) return;
-      dot.className = `w-1.5 h-1.5 rounded-full ${state.snowEnabled ? 'bg-[#93C5FD]' : 'bg-[#5E6675]'}`;
-      btn.classList.toggle('opacity-60', !state.snowEnabled);
-    }
-
-    // ==================== CODE MODAL ====================
-    function openCodeModal() {
-      const m = document.getElementById('codeModal');
-      document.getElementById('sourceCodePre').textContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-    }
-
-    function closeCodeModal() {
-      const m = document.getElementById('codeModal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-    }
-
-    function copySourceCode(btn) {
-      copyText('<!DOCTYPE html>\n' + document.documentElement.outerHTML, btn);
-    }
-
-    // ==================== NAVIGATION & HEADER ====================
+    // ==================== НАВИГАЦИЯ ====================
     function navigate(page) {
       state.currentPage = page;
       saveState();
       ['overview', 'orders', 'profile'].forEach((p) => {
         document.getElementById(`view-${p}`).classList.toggle('hidden', p !== page);
       });
-      document.querySelectorAll('.nav-btn').forEach((btn) => {
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.nav === page);
       });
       renderAll();
@@ -831,17 +847,17 @@
       const deltaPct = ((state.baseRate - 96.40) / 96.40) * 100;
       const dEl = document.getElementById('headerRateDelta');
       dEl.textContent = `${deltaPct >= 0 ? '+' : ''}${deltaPct.toFixed(2)}%`;
-      dEl.className = `font-mono-num text-[11px] ${deltaPct >= 0 ? 'text-[#22C55E]' : 'text-[#E07A5F]'}`;
+      dEl.className = `mono text-[11px] ${deltaPct >= 0 ? 'text-[#22C55E]' : 'text-[#EF4444]'}`;
       document.getElementById('navPoolCount').textContent = state.allOrders.filter((o) => o.status === 'active').length;
     }
 
-    // ==================== OVERVIEW ====================
+    // ==================== РАЗДЕЛ 1: ОБЗОР ====================
     function setPeriod(p) {
       state.period = p;
       saveState();
       document.querySelectorAll('.period-btn').forEach((b) => {
         const active = b.dataset.period === p;
-        b.className = `period-btn px-3 py-1.5 rounded text-[12px] font-medium ${active ? 'bg-[#1E242E] text-[#E6EAF0]' : 'text-[#8B93A1] hover:text-[#E6EAF0]'}`;
+        b.className = `period-btn px-2.5 py-1 text-[12px] rounded-[4px] border ${active ? 'border-[#3B82F6] bg-[#3B82F6]/15 text-[#FFFFFF] font-medium' : 'border-[#262C36] bg-[#0E1115] text-[#8A94A6] hover:text-[#E6E9EE]'}`;
       });
       renderOverview();
     }
@@ -854,7 +870,7 @@
       state.volumeCountdown = 20 * 60;
       saveState();
       renderOverview();
-      showToast('Объёмы обновлены', 'info');
+      showToast('Объёмы процессинга обновлены', 'info');
     }
 
     function renderOverview() {
@@ -864,20 +880,20 @@
       const total = payin + payout;
       const dealsIn = d.dealsIn + state.extraDealsIn;
       const dealsOut = d.dealsOut + state.extraDealsOut;
-      const totalDeals = dealsIn + dealsOut;
       const profitUsdt = (total / state.baseRate) * d.profitPct;
 
       document.getElementById('kpiTotalRub').textContent = fmtRub(total);
-      document.getElementById('kpiTotalUsdt').textContent = fmtUsdt(total / state.baseRate);
-      document.getElementById('kpiDealsCount').textContent = totalDeals.toLocaleString('ru-RU');
+      document.getElementById('kpiTotalUsdt').textContent = `${fmtUsdt(total / state.baseRate)} USDT`;
+      document.getElementById('kpiDealsCount').textContent = (dealsIn + dealsOut).toLocaleString('ru-RU');
       document.getElementById('kpiDealsSplit').textContent = `In: ${dealsIn} / Out: ${dealsOut}`;
-      document.getElementById('kpiAvgCheck').textContent = fmtRub(total / totalDeals);
       document.getElementById('kpiConversion').textContent = `${d.conv.toFixed(1)}%`;
-      document.getElementById('kpiDisputes').textContent = `Споров: ${d.disputes} · Ср. время: ${d.avgTime}`;
+      document.getElementById('kpiDisputes').textContent = `Споров: ${d.disputes}`;
+      document.getElementById('kpiAvgTime').textContent = d.avgTime;
+      document.getElementById('kpiTraders').textContent = `Трейдеров online: ${d.traders}`;
       document.getElementById('kpiProfitUsdt').textContent = `${fmtUsdt(profitUsdt)} USDT`;
-      document.getElementById('kpiTraders').textContent = d.traders;
       document.getElementById('chartSubtitle').textContent = d.label;
 
+      // Соотношение Pay-In vs Pay-Out
       const inPct = ((payin / total) * 100).toFixed(1);
       const outPct = (100 - Number(inPct)).toFixed(1);
       document.getElementById('ratioInText').textContent = `${inPct}%`;
@@ -887,60 +903,75 @@
       document.getElementById('ratioInRub').textContent = fmtRub(payin);
       document.getElementById('ratioOutRub').textContent = fmtRub(payout);
 
-      document.getElementById('partnersList').innerHTML = PARTNERS_DATA.map((m) => `
-        <div class="py-2.5 space-y-1.5">
+      // Методы оплаты
+      document.getElementById('methodsList').innerHTML = METHODS_DATA.map((m) => `
+        <div class="space-y-1">
           <div class="flex items-center justify-between text-[12px]">
-            <span class="font-medium text-[#E6EAF0]">${m.name}</span>
-            <span class="font-mono-num text-[#8B93A1]">${m.limit}</span>
+            <span class="text-[#E6E9EE]">${m.name}</span>
+            <span class="mono text-[11px] text-[#8A94A6]">Доля <b class="text-[#E6E9EE]">${m.share}%</b> • Конв. <b class="text-[#22C55E]">${m.conv}</b></span>
           </div>
-          <div class="w-full h-1.5 rounded bg-[#0B0D10] overflow-hidden">
-            <div class="h-full bg-[#3B82F6]" style="width:${m.share * 2.5}%"></div>
-          </div>
-          <div class="flex justify-between text-[11px] text-[#5E6675] font-mono-num">
-            <span>Доля: ${m.share}%</span>
-            <span>Конв.: ${m.conv}</span>
+          <div class="w-full h-1.5 bg-[#0E1115] border border-[#1E232B] overflow-hidden" style="border-radius:2px;">
+            <div class="h-full bg-[#3B82F6]/75" style="width:${m.share}%"></div>
           </div>
         </div>
       `).join('');
 
+      // Чистый SVG линейный график
       const box = document.getElementById('volumeChart');
-      const W = 680, H = 220, padL = 42, padR = 14, padT = 14, padB = 26;
+      const W = 640, H = 200, padL = 38, padR = 12, padT = 14, padB = 26;
       const plotW = W - padL - padR, plotH = H - padT - padB;
       const maxVal = Math.max(...d.inSeries, ...d.outSeries) * 1.15;
       const stepX = d.labels.length > 1 ? plotW / (d.labels.length - 1) : plotW;
       const yOf = (v) => padT + plotH - (v / maxVal) * plotH;
 
-      const grid = [0, 0.25, 0.5, 0.75, 1].map((t) => {
+      const gridLines = [0, 0.25, 0.5, 0.75, 1].map((t) => {
         const y = padT + plotH * (1 - t);
         const val = (maxVal * t).toFixed(maxVal > 20 ? 0 : 1);
-        return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#222730" stroke-width="1" />
-                <text x="${padL - 8}" y="${y + 3}" text-anchor="end" fill="#5E6675" font-size="10" font-family="monospace">${val}</text>`;
+        return `
+          <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#1E232B" stroke-width="1" />
+          <text x="${padL - 6}" y="${y + 3}" text-anchor="end" fill="#5A6475" font-size="10" font-family="JetBrains Mono, monospace">${val}</text>
+        `;
       }).join('');
-      const xLbl = d.labels.map((lbl, i) => `<text x="${padL + i * stepX}" y="${H - 6}" text-anchor="middle" fill="#8B93A1" font-size="10" font-family="monospace">${lbl}</text>`).join('');
+
+      const xLabels = d.labels.map((lbl, i) => `
+        <text x="${padL + i * stepX}" y="${H - 6}" text-anchor="middle" fill="#5A6475" font-size="10" font-family="JetBrains Mono, monospace">${lbl}</text>
+      `).join('');
+
       const inPts = d.inSeries.map((v, i) => `${padL + i * stepX},${yOf(v)}`).join(' ');
       const outPts = d.outSeries.map((v, i) => `${padL + i * stepX},${yOf(v)}`).join(' ');
 
-      box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-full" preserveAspectRatio="none">${grid}
-        <polyline fill="none" stroke="#22C55E" stroke-width="2" points="${inPts}" />
-        <polyline fill="none" stroke="#E07A5F" stroke-width="2" points="${outPts}" />
-        ${xLbl}</svg>`;
+      const inDots = d.inSeries.map((v, i) => `<circle cx="${padL + i * stepX}" cy="${yOf(v)}" r="2.5" fill="#22C55E" />`).join('');
+      const outDots = d.outSeries.map((v, i) => `<circle cx="${padL + i * stepX}" cy="${yOf(v)}" r="2.5" fill="#E07A5F" />`).join('');
 
-      document.getElementById('overviewRecentTable').innerHTML = state.history.slice(0, 8).map((h) => `
+      box.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-full" preserveAspectRatio="none">
+          ${gridLines}
+          <polyline fill="none" stroke="#22C55E" stroke-width="1.8" points="${inPts}" />
+          <polyline fill="none" stroke="#E07A5F" stroke-width="1.8" points="${outPts}" />
+          ${inDots}
+          ${outDots}
+          ${xLabels}
+        </svg>
+      `;
+
+      // Таблица последних операций
+      const rows = state.history.slice(0, 8);
+      document.getElementById('overviewRecentTable').innerHTML = rows.map((h) => `
         <tr>
-          <td class="font-mono-num text-[#8B93A1]">${h.time}</td>
-          <td class="font-mono-num text-[#E6EAF0]">${h.id}</td>
-          <td><span class="px-2 py-0.5 rounded text-[10px] font-medium ${h.type === 'payin' ? 'tag-in' : 'tag-out'}">${h.type === 'payin' ? 'Вход' : 'Выход'}</span></td>
-          <td class="text-[#E6EAF0]">${h.merchant}</td>
-          <td class="text-[#8B93A1]">${h.method || 'СБП'}</td>
-          <td class="text-right font-mono-num text-[#E6EAF0]">${fmtRub(h.rub)}</td>
-          <td class="text-right font-mono-num text-[#8B93A1]">${h.rate.toFixed(2)}</td>
-          <td class="text-right font-mono-num font-medium ${h.type === 'payin' ? 'text-[#4ADE80]' : 'text-[#F29B84]'}">${h.type === 'payin' ? '+' : '-'}${fmtUsdt(h.usdt)}</td>
-          <td class="text-[#8B93A1] text-[12px]">${h.status}</td>
+          <td class="mono text-[#8A94A6]">${h.time}</td>
+          <td class="mono font-medium text-[#E6E9EE]">${h.id}</td>
+          <td>${h.type === 'payin' ? '<span class="px-1.5 py-0.5 text-[10px] font-semibold tag-in">ВХОД</span>' : '<span class="px-1.5 py-0.5 text-[10px] font-semibold tag-out">ВЫХОД</span>'}</td>
+          <td class="text-[#E6E9EE]">${h.merchant}</td>
+          <td class="text-[#8A94A6]">${h.method || 'СБП'}</td>
+          <td class="text-right mono text-[#E6E9EE]">${fmtRub(h.rub)}</td>
+          <td class="text-right mono text-[#8A94A6]">${h.rate.toFixed(2)}</td>
+          <td class="text-right mono font-medium ${h.type === 'payin' ? 'text-[#22C55E]' : 'text-[#E07A5F]'}">${h.type === 'payin' ? '+' : '-'}${fmtUsdt(h.usdt)}</td>
+          <td class="text-[#8A94A6]">${h.status}</td>
         </tr>
       `).join('');
     }
 
-    // ==================== ORDERS POOL ====================
+    // ==================== РАЗДЕЛ 2: ЗАЯВКИ (ЕДИНЫЙ ПУЛ) ====================
     function getFilteredPool() {
       const { min, max, type } = state.filter;
       return state.allOrders.filter((o) => o.rub >= min && o.rub <= max && (type === 'all' || o.type === type));
@@ -950,7 +981,7 @@
       state.filter.type = type;
       document.querySelectorAll('.type-btn').forEach((b) => {
         const active = b.dataset.type === type;
-        b.className = `type-btn px-3 py-1.5 rounded text-[12px] ${active ? 'bg-[#1E242E] text-[#E6EAF0]' : 'text-[#8B93A1]'}`;
+        b.className = `type-btn px-2.5 py-1 text-[12px] rounded-[3px] ${active ? 'bg-[#222730] text-[#E6E9EE] font-medium' : 'text-[#8A94A6] hover:text-[#E6E9EE]'}`;
       });
       applyFilter(false);
     }
@@ -974,21 +1005,27 @@
       state.filter.max = maxVal;
       saveState();
 
-      document.getElementById('activeFilterLabel').textContent = `${minVal.toLocaleString('ru-RU')} – ${maxVal.toLocaleString('ru-RU')} ₽`;
+      const tLbl = state.filter.type === 'all' ? 'Все' : (state.filter.type === 'payin' ? 'Вход' : 'Выход');
+      document.getElementById('activeFilterLabel').textContent = `${minVal.toLocaleString('ru-RU')} – ${maxVal.toLocaleString('ru-RU')} ₽ • ${tLbl}`;
       renderPool();
-      if (notify) showToast(`Подходящих заявок в пуле: <span class="font-mono-num">${getFilteredPool().length}</span>`, 'info');
+      if (notify) {
+        const cnt = getFilteredPool().length;
+        showToast(`Фильтр: найдено <span class="mono font-semibold">${cnt}</span> заявок`, 'info');
+      }
     }
 
     function spawnOrder(silent = false) {
       const bucket = Math.random();
-      const rub = bucket < 0.35
-        ? Math.round(randInt(1000, 19500) / 50) * 50
-        : (bucket < 0.75 ? Math.round(randInt(10000, 49500) / 100) * 100 : Math.round(randInt(25000, 130000) / 500) * 500);
+      const rub = bucket < 0.30
+        ? Math.round(randInt(500, 9500) / 50) * 50
+        : (bucket < 0.65
+          ? Math.round(randInt(10000, 65000) / 100) * 100
+          : Math.round(randInt(70000, 450000) / 500) * 500);
 
       const type = Math.random() < 0.56 ? 'payin' : 'payout';
-      const spreadPct = type === 'payin' ? randFloat(-0.2, 2.1) : randFloat(-1.5, 0.9);
+      const spreadPct = type === 'payin' ? randFloat(-0.3, 2.3) : randFloat(-1.8, 1.1);
       const rate = Number((state.baseRate * (1 + spreadPct / 100)).toFixed(2));
-      const ttl = randInt(12, 38);
+      const ttl = randInt(45, 180);
 
       state.allOrders.unshift({
         id: `#VP-${++state.orderSeq}`,
@@ -1013,6 +1050,14 @@
       }
     }
 
+    function ensurePoolMinimum() {
+      let activeCount = state.allOrders.filter((o) => o.status === 'active').length;
+      while (activeCount < 32) {
+        spawnOrder(true);
+        activeCount = state.allOrders.filter((o) => o.status === 'active').length;
+      }
+    }
+
     function renderPool() {
       const visible = getFilteredPool();
       const activeTotal = state.allOrders.filter((o) => o.status === 'active').length;
@@ -1024,7 +1069,7 @@
 
       const box = document.getElementById('poolContainer');
       if (visible.length === 0) {
-        box.innerHTML = `<div class="h-64 flex items-center justify-center p-6 text-center text-[12px] text-[#5E6675]">По текущему фильтру заявок нет. Пул продолжает наполняться.</div>`;
+        box.innerHTML = `<div class="h-64 flex items-center justify-center text-[12px] text-[#5A6475] border border-dashed border-[#222730] rounded-[4px]">По выбранному фильтру заявок нет. Новые заявки продолжают поступать в общий пул.</div>`;
         return;
       }
 
@@ -1032,37 +1077,42 @@
         const isIn = o.type === 'payin';
         const isTaken = o.status === 'taken' || o.status === 'removing';
         const pct = Math.max(0, Math.min(100, (o.remaining / o.ttl) * 100));
-        const barCol = o.remaining <= 6 ? '#E07A5F' : (isIn ? '#22C55E' : '#E07A5F');
+        const barCol = o.remaining <= 10 ? '#EF4444' : (isIn ? '#22C55E' : '#E07A5F');
 
         return `
-          <div class="relative p-4 ${o.status === 'removing' ? 'order-taken order-removing' : (o.status === 'taken' ? 'order-taken' : '')}">
-            ${isTaken ? `<div class="absolute inset-0 z-10 bg-[#0B0D10]/80 flex items-center justify-center"><span class="px-3 py-1 rounded bg-[#171B22] border border-[#2E3542] text-[12px] text-[#E6EAF0]">Забрал <b class="font-mono-num">${o.takenBy}</b></span></div>` : ''}
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div class="space-y-1.5">
-                <div class="flex items-center gap-2 text-[12px]">
-                  <span class="font-mono-num font-semibold text-[#E6EAF0]">${o.id}</span>
-                  <span class="px-2 py-0.5 rounded text-[10px] font-medium ${isIn ? 'tag-in' : 'tag-out'}">${isIn ? 'Вход' : 'Выход'}</span>
-                  <span class="text-[#8B93A1]">${o.merchant}</span>
-                  <span class="text-[#5E6675]">· ${o.bank}</span>
+          <div class="relative nested p-3 ${o.status === 'removing' ? 'order-taken order-removing' : (o.status === 'taken' ? 'order-taken' : '')}">
+            ${isTaken ? `
+              <div class="absolute inset-0 z-10 bg-[#0B0D10]/75 flex items-center justify-center rounded-[4px]">
+                <span class="px-2.5 py-1 nested text-[12px] text-[#8A94A6]">Забрал <b class="mono text-[#E6E9EE]">${o.takenBy}</b></span>
+              </div>
+            ` : ''}
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="space-y-1.5 min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="mono text-[12px] font-semibold text-[#E6E9EE]">${o.id}</span>
+                  <span class="px-1.5 py-0.5 text-[10px] font-semibold ${isIn ? 'tag-in' : 'tag-out'}">${isIn ? 'ВХОД' : 'ВЫХОД'}</span>
+                  <span class="text-[11px] text-[#8A94A6]">${o.merchant}</span>
+                  <span class="text-[11px] text-[#5A6475]">• ${o.bank}</span>
                 </div>
-                <div class="flex items-baseline gap-5 flex-wrap">
-                  <div>
-                    <span class="font-mono-num text-[20px] font-semibold text-[#E6EAF0]">${fmtRub(o.rub)}</span>
-                    <span class="font-mono-num text-[11px] text-[#8B93A1] ml-1.5">≈ ${fmtUsdt(o.usdt)} USDT</span>
-                  </div>
-                  <div class="text-[12px]">
-                    <span class="text-[#5E6675]">Курс:</span>
-                    <span class="font-mono-num font-semibold text-[#E6EAF0]">${o.rate.toFixed(2)} ₽</span>
-                    <span class="font-mono-num text-[11px] ${o.spreadPct >= 0 ? 'text-[#4ADE80]' : 'text-[#F29B84]'}">${o.spreadPct >= 0 ? '+' : ''}${o.spreadPct.toFixed(2)}%</span>
-                  </div>
+
+                <div class="flex items-baseline gap-4 flex-wrap">
+                  <span class="mono text-[19px] font-bold text-[#E6E9EE]">${fmtRub(o.rub)}</span>
+                  <span class="mono text-[14px] font-semibold text-[#E6E9EE]">Курс: ${o.rate.toFixed(2)} ₽</span>
+                  <span class="mono text-[11px] ${o.spreadPct >= 0 ? 'text-[#22C55E]' : 'text-[#E07A5F]'}">${o.spreadPct >= 0 ? '+' : ''}${o.spreadPct.toFixed(2)}%</span>
+                  <span class="mono text-[12px] text-[#8A94A6]">≈ ${fmtUsdt(o.usdt)} USDT</span>
                 </div>
               </div>
-              <div class="flex sm:flex-col items-center sm:items-end gap-2">
-                <span id="pool-time-${o.id.slice(1)}" class="font-mono-num text-[11px] ${o.remaining <= 6 ? 'text-[#F29B84]' : 'text-[#8B93A1]'}">${o.remaining} сек</span>
-                <button ${isTaken ? 'disabled' : ''} onclick="acceptOrder('${o.id}')" class="px-4 py-1.5 text-[12px] ${isIn ? 'btn-in' : 'btn-out'}">Принять</button>
+
+              <div class="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto gap-1.5">
+                <div id="pool-time-${o.id.slice(1)}" class="mono text-[12px] font-semibold ${o.remaining <= 10 ? 'text-[#EF4444]' : 'text-[#8A94A6]'}">${o.remaining} сек</div>
+                <button ${isTaken ? 'disabled' : ''} onclick="acceptOrder('${o.id}')" class="px-3.5 py-1.5 text-[12px] ${isIn ? 'btn-in' : 'btn-out'}">
+                  Принять
+                </button>
               </div>
             </div>
-            <div class="mt-3 w-full h-1 rounded bg-[#0B0D10] overflow-hidden">
+
+            <div class="mt-2.5 w-full h-[2px] bg-[#1E232B] overflow-hidden">
               <div id="pool-bar-${o.id.slice(1)}" class="h-full transition-all duration-1000 linear" style="width:${pct}%; background:${barCol};"></div>
             </div>
           </div>
@@ -1070,7 +1120,14 @@
       }).join('');
     }
 
+    // ==================== ПРИНЯТИЕ ЗАЯВКИ ====================
     function acceptOrder(id) {
+      if (!state.isAuthorized) {
+        openTokenModal();
+        showToast('Принятие недоступно без авторизации токена', 'err');
+        return;
+      }
+
       const idx = state.allOrders.findIndex((o) => o.id === id && o.status === 'active');
       if (idx === -1) return;
       const [o] = state.allOrders.splice(idx, 1);
@@ -1085,7 +1142,7 @@
           pdfFileName: '',
           checkRemaining: 0
         });
-        showToast(`Вход <span class="font-mono-num">${o.id}</span> принят — прикрепите PDF-чек`, 'success');
+        showToast(`Вход <span class="mono">${o.id}</span> принят — оплатите и загрузите PDF`, 'success');
       } else {
         state.mine.unshift({
           ...o,
@@ -1095,126 +1152,132 @@
           simPaidRemaining: 0,
           providedReq: null
         });
-        showToast(`Выход <span class="font-mono-num">${o.id}</span> принят — 10 мин на реквизиты`, 'out');
+        showToast(`Выход <span class="mono">${o.id}</span> принят — 10 минут на ввод реквизитов`, 'out');
       }
+
+      ensurePoolMinimum();
       saveState();
       renderHeader();
       renderPool();
       renderMine();
-
-      if (window.innerWidth < 1024) {
-        const mineEl = document.getElementById('mineContainer');
-        if (mineEl) {
-          mineEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      }
     }
 
     function renderMine() {
       document.getElementById('mineBadge').textContent = state.mine.length;
       const box = document.getElementById('mineContainer');
       if (state.mine.length === 0) {
-        box.innerHTML = `<div class="panel h-64 flex items-center justify-center p-6 text-center text-[12px] text-[#5E6675]">Нет принятых заявок.</div>`;
+        box.innerHTML = `<div class="h-64 flex items-center justify-center text-[12px] text-[#5A6475] border border-dashed border-[#222730] rounded-[4px]">Нет заявок в работе. Нажмите «Принять» в общем пуле.</div>`;
         return;
       }
 
       const savedOptions = state.savedRequisites.filter((r) => r.active).map((r) =>
-        `<option value="${r.id}">${r.bank} · ${r.number} (${r.holder})</option>`
+        `<option value="${r.id}">${r.bank} • ${r.number} (${r.holder})</option>`
       ).join('');
 
       box.innerHTML = state.mine.map((o) => {
         if (o.type === 'payin') {
-          const bankName = String(o.payBank || '').replace(/^СБП\s*[·•-]\s*/i, '').trim() || o.payBank;
           return `
-            <div class="panel p-4 space-y-3 border-t-2 border-t-[#22C55E]">
-              <div class="flex items-center justify-between gap-2">
+            <div class="nested p-3 space-y-2.5" style="border-left: 2px solid #22C55E;">
+              <div class="flex items-center justify-between pb-2 border-b border-[#1E232B]">
                 <div class="flex items-center gap-2">
-                  <span class="font-mono-num text-[14px] font-semibold text-[#E6EAF0]">${o.id}</span>
-                  <span class="px-2 py-0.5 rounded text-[11px] font-medium tag-in">Вход</span>
+                  <span class="mono text-[12px] font-semibold text-[#E6E9EE]">${o.id}</span>
+                  <span class="px-1.5 py-0.5 text-[10px] font-semibold tag-in">ВХОД</span>
                 </div>
-                <span class="font-mono-num text-[14px] font-semibold text-[#4ADE80]">+${fmtUsdt(o.usdt)} USDT</span>
+                <span class="mono text-[12px] font-semibold text-[#22C55E]">+${fmtUsdt(o.usdt)} USDT</span>
               </div>
-              <div class="bg-[#0B0D10] border border-[#222730] rounded p-3.5 space-y-2.5 text-[12px] divide-y divide-[#1E232B]">
-                <div class="flex items-center justify-between gap-3">
-                  <div class="min-w-0">
-                    <div class="text-[10px] uppercase tracking-wider text-[#5E6675]">Номер телефона</div>
-                    <div class="font-mono-num text-[14px] font-semibold text-[#E6EAF0] mt-0.5">${o.payPhone}</div>
+
+              <div class="space-y-1.5 text-[12px]">
+                <div class="flex items-center justify-between bg-[#12151A] border border-[#222730] px-2.5 py-1.5 rounded-[3px]">
+                  <div>
+                    <div class="text-[10px] uppercase text-[#5A6475]">Номер для оплаты</div>
+                    <div class="mono font-semibold text-[#E6E9EE]">${o.payPhone}</div>
                   </div>
-                  <button onclick="copyText('${o.payPhone}', this)" class="btn-ghost px-3 py-1.5 text-[11px] shrink-0">Копировать</button>
+                  <button onclick="copyText('${o.payPhone}', this)" class="btn-ghost px-2 py-1 text-[11px]">Копир.</button>
                 </div>
-                <div class="pt-2.5 min-w-0">
-                  <div class="text-[10px] uppercase tracking-wider text-[#5E6675]">Метод и банк</div>
-                  <div class="text-[#E6EAF0] mt-0.5 truncate">СБП • ${bankName}</div>
-                </div>
-                <div class="pt-2.5 flex items-center justify-between gap-3">
-                  <div class="min-w-0">
-                    <div class="text-[10px] uppercase tracking-wider text-[#5E6675]">Сумма</div>
-                    <div class="font-mono-num text-[14px] font-semibold text-[#E6EAF0] mt-0.5">${fmtRub(o.rub)}</div>
+                <div class="flex items-center justify-between bg-[#12151A] border border-[#222730] px-2.5 py-1.5 rounded-[3px]">
+                  <div>
+                    <div class="text-[10px] uppercase text-[#5A6475]">Банк / Получатель</div>
+                    <div class="text-[#E6E9EE]">${o.payBank} • ${o.payHolder}</div>
                   </div>
-                  <button onclick="copyText('${Math.round(o.rub)}', this)" class="btn-ghost px-3 py-1.5 text-[11px] shrink-0">Копировать</button>
-                </div>
-                <div class="pt-2.5 min-w-0">
-                  <div class="text-[10px] uppercase tracking-wider text-[#5E6675]">Имя получателя</div>
-                  <div class="text-[#E6EAF0] mt-0.5 truncate">${o.payHolder}</div>
-                </div>
-                <div class="pt-2.5 flex flex-wrap items-center justify-between gap-2 text-[12px]">
-                  <span class="text-[#8B93A1]">Курс: <b class="font-mono-num text-[#E6EAF0]">${o.rate.toFixed(2)} ₽</b></span>
-                  <span class="text-[#4ADE80] font-medium">К зачислению: <b class="font-mono-num">+${fmtUsdt(o.usdt)} USDT</b></span>
+                  <div class="text-right">
+                    <div class="text-[10px] uppercase text-[#5A6475]">Сумма</div>
+                    <div class="mono font-semibold text-[#E6E9EE]">${fmtRub(o.rub)}</div>
+                  </div>
                 </div>
               </div>
+
               ${o.stage === 'payin_await_pdf' ? `
-                <button onclick="openPdfModal('${o.id}')" class="btn-in w-full py-2.5 text-[12px]">Я оплатил (прикрепить PDF)</button>
+                <button onclick="openPdfModal('${o.id}')" class="btn-in w-full py-2 text-[12px]">Я оплатил (прикрепить PDF)</button>
               ` : `
-                <div class="bg-[#0B0D10] border border-[#222730] rounded p-3 text-[12px] space-y-1">
-                  <div class="flex items-center justify-between">
-                    <span class="text-[#8B93A1]">Проверка PDF-чека</span>
-                    <span id="mine-timer-${o.id.slice(1)}" class="font-mono-num font-semibold text-[#4ADE80]">${fmtMMSS(o.checkRemaining)}</span>
+                <div class="bg-[#12151A] border border-[#262C36] px-2.5 py-2 rounded-[3px] text-[12px]">
+                  <div class="flex items-center justify-between text-[#E6E9EE]">
+                    <span>Проверка PDF-чека...</span>
+                    <span id="mine-timer-${o.id.slice(1)}" class="mono font-semibold text-[#3B82F6]">${fmtMMSS(o.checkRemaining)}</span>
                   </div>
-                  <div class="font-mono-num text-[11px] text-[#5E6675] truncate">${o.pdfFileName}</div>
+                  <div class="mono text-[11px] text-[#5A6475] truncate mt-0.5">${o.pdfFileName}</div>
                 </div>
               `}
             </div>
           `;
         } else {
           return `
-            <div class="panel p-4 space-y-3 border-t-2 border-t-[#E07A5F]">
-              <div class="flex items-center justify-between">
+            <div class="nested p-3 space-y-2.5" style="border-left: 2px solid #E07A5F;">
+              <div class="flex items-center justify-between pb-2 border-b border-[#1E232B]">
                 <div class="flex items-center gap-2">
-                  <span class="font-mono-num font-semibold text-[#E6EAF0]">${o.id}</span>
-                  <span class="px-2 py-0.5 rounded text-[10px] tag-out">Выход</span>
+                  <span class="mono text-[12px] font-semibold text-[#E6E9EE]">${o.id}</span>
+                  <span class="px-1.5 py-0.5 text-[10px] font-semibold tag-out">ВЫХОД</span>
                 </div>
-                <span class="font-mono-num font-semibold text-[#F29B84]">-${fmtUsdt(o.usdt)} USDT</span>
+                <span class="mono text-[12px] font-semibold text-[#E07A5F]">-${fmtUsdt(o.usdt)} USDT</span>
               </div>
-              <div class="grid grid-cols-2 gap-2 bg-[#0B0D10] border border-[#222730] rounded p-2.5 text-[12px]">
-                <div><span class="text-[#5E6675]">Сумма:</span> <b class="font-mono-num text-[#E6EAF0]">${fmtRub(o.rub)}</b></div>
-                <div><span class="text-[#5E6675]">Курс:</span> <b class="font-mono-num text-[#E6EAF0]">${o.rate.toFixed(2)} ₽</b></div>
+
+              <div class="grid grid-cols-2 gap-2 text-[12px]">
+                <div class="bg-[#12151A] border border-[#222730] px-2.5 py-1.5 rounded-[3px]">
+                  <div class="text-[10px] uppercase text-[#5A6475]">Сумма RUB</div>
+                  <div class="mono font-semibold text-[#E6E9EE]">${fmtRub(o.rub)}</div>
+                </div>
+                <div class="bg-[#12151A] border border-[#222730] px-2.5 py-1.5 rounded-[3px]">
+                  <div class="text-[10px] uppercase text-[#5A6475]">Курс</div>
+                  <div class="mono font-semibold text-[#E6E9EE]">${o.rate.toFixed(2)} ₽</div>
+                </div>
               </div>
+
               ${o.stage === 'payout_need_req' ? `
                 <div class="space-y-2 text-[12px]">
-                  <div class="flex justify-between bg-[#0B0D10] border border-[#222730] rounded px-3 py-1.5">
-                    <span class="text-[#8B93A1]">На ввод реквизитов</span>
-                    <span id="mine-timer-${o.id.slice(1)}" class="font-mono-num text-[#F29B84]">${fmtMMSS(o.provideRemaining)}</span>
+                  <div class="flex items-center justify-between bg-[#12151A] border border-[#262C36] px-2.5 py-1.5 rounded-[3px]">
+                    <span class="text-[#8A94A6]">Предоставьте реквизиты</span>
+                    <span id="mine-timer-${o.id.slice(1)}" class="mono font-semibold text-[#E07A5F]">${fmtMMSS(o.provideRemaining)}</span>
                   </div>
-                  ${savedOptions ? `<select onchange="fillReqFromProfile('${o.id}', this.value)" class="term-input w-full px-2.5 py-1.5 text-[12px]"><option value="">Выбрать из профиля...</option>${savedOptions}</select>` : ''}
-                  <input id="inp-num-${o.id.slice(1)}" type="text" placeholder="Телефон СБП / карта" class="term-input font-mono-num w-full px-2.5 py-1.5 text-[12px]" />
+                  ${savedOptions ? `
+                    <select onchange="fillReqFromProfile('${o.id}', this.value)" class="input-base w-full px-2 py-1.5 text-[11px]">
+                      <option value="">Выбрать из профиля...</option>
+                      ${savedOptions}
+                    </select>
+                  ` : ''}
+                  <input id="inp-num-${o.id.slice(1)}" type="text" placeholder="Телефон СБП или номер карты" class="input-base mono w-full px-2.5 py-1.5 text-[12px]" />
                   <div class="grid grid-cols-2 gap-2">
-                    <input id="inp-bank-${o.id.slice(1)}" type="text" placeholder="Банк" class="term-input w-full px-2.5 py-1.5 text-[12px]" />
-                    <input id="inp-holder-${o.id.slice(1)}" type="text" placeholder="ФИО" class="term-input w-full px-2.5 py-1.5 text-[12px]" />
+                    <input id="inp-bank-${o.id.slice(1)}" type="text" placeholder="Банк" class="input-base w-full px-2.5 py-1.5 text-[12px]" />
+                    <input id="inp-holder-${o.id.slice(1)}" type="text" placeholder="ФИО получателя" class="input-base w-full px-2.5 py-1.5 text-[12px]" />
                   </div>
                   <button onclick="providePayoutRequisites('${o.id}')" class="btn-out w-full py-2 text-[12px]">Предоставить реквизиты</button>
                 </div>
               ` : o.stage === 'payout_await_client' ? `
-                <div class="space-y-2 text-[12px]">
-                  <div class="bg-[#0B0D10] border border-[#222730] rounded px-3 py-2 text-[#8B93A1]">Реквизиты: <b class="font-mono-num text-[#E6EAF0]">${o.providedReq.number}</b> · ${o.providedReq.bank}</div>
-                  <div class="flex justify-between bg-[#0B0D10] border border-[#222730] rounded px-3 py-2">
-                    <span class="text-[#8B93A1]">Оплата контрагентом</span>
-                    <span id="mine-timer-${o.id.slice(1)}" class="font-mono-num text-[#F29B84]">${fmtMMSS(o.waitClientRemaining)}</span>
+                <div class="space-y-1.5 text-[12px]">
+                  <div class="bg-[#12151A] border border-[#222730] px-2.5 py-1.5 rounded-[3px] text-[#8A94A6]">
+                    Реквизит: <b class="mono text-[#E6E9EE]">${o.providedReq.number}</b> (${o.providedReq.bank})
+                  </div>
+                  <div class="flex items-center justify-between bg-[#12151A] border border-[#262C36] px-2.5 py-1.5 rounded-[3px]">
+                    <span class="text-[#8A94A6]">Ожидание оплаты клиентом</span>
+                    <span id="mine-timer-${o.id.slice(1)}" class="mono font-semibold text-[#E07A5F]">${fmtMMSS(o.waitClientRemaining)}</span>
                   </div>
                 </div>
               ` : `
                 <div class="space-y-2 text-[12px]">
-                  <div class="px-3 py-2 rounded tag-in">Оплачена — подтвердите получение</div>
-                  <button onclick="confirmPayoutReceived('${o.id}')" class="btn-in w-full py-2 text-[12px]">Подтвердить оплату (-${fmtUsdt(o.usdt)} USDT)</button>
+                  <div class="bg-[#12151A] border border-[#22C55E]/40 px-2.5 py-1.5 rounded-[3px] text-[#22C55E] font-medium">
+                    Оплачено, ожидает подтверждения
+                  </div>
+                  <button onclick="confirmPayoutReceived('${o.id}')" class="btn-in w-full py-2 text-[12px]">
+                    Подтвердить оплату (-${fmtUsdt(o.usdt)} USDT)
+                  </button>
                 </div>
               `}
             </div>
@@ -1239,14 +1302,17 @@
       const number = document.getElementById(`inp-num-${k}`).value.trim();
       const bank = document.getElementById(`inp-bank-${k}`).value.trim();
       const holder = document.getElementById(`inp-holder-${k}`).value.trim();
-      if (!number || !bank || !holder) { showToast('Заполните реквизиты', 'err'); return; }
+      if (!number || !bank || !holder) {
+        showToast('Заполните телефон/карту, банк и ФИО', 'err');
+        return;
+      }
       o.providedReq = { number, bank, holder };
       o.stage = 'payout_await_client';
       o.waitClientRemaining = 15 * 60;
       o.simPaidRemaining = randInt(20, 45);
       saveState();
       renderMine();
-      showToast(`Реквизиты переданы. Таймер 15:00`, 'out');
+      showToast(`Реквизиты по <span class="mono">${orderId}</span> отправлены. Таймер 15:00`, 'out');
     }
 
     function confirmPayoutReceived(orderId) {
@@ -1256,13 +1322,16 @@
       state.traderBalance = Math.max(0, Number((state.traderBalance - o.usdt).toFixed(2)));
       state.extraPayoutRub += o.rub;
       state.extraDealsOut += 1;
-      state.history.unshift({ time: nowTime(), id: o.id, type: 'payout', merchant: o.merchant, method: 'СБП', rub: o.rub, rate: o.rate, usdt: o.usdt, status: 'Списано' });
+      state.history.unshift({
+        time: nowTime(), id: o.id, type: 'payout', merchant: o.merchant, method: 'СБП',
+        rub: o.rub, rate: o.rate, usdt: o.usdt, status: 'Списано'
+      });
       saveState();
       renderAll();
-      showToast(`Выход <span class="font-mono-num">${o.id}</span> закрыт (-${fmtUsdt(o.usdt)} USDT)`, 'out');
+      showToast(`Выход <span class="mono">${o.id}</span> завершён. Списано <span class="mono">${fmtUsdt(o.usdt)} USDT</span>`, 'out');
     }
 
-    // ==================== PDF MODAL ====================
+    // ==================== МОДАЛКА PDF ====================
     function openPdfModal(orderId) {
       const o = state.mine.find((x) => x.id === orderId);
       if (!o) return;
@@ -1292,6 +1361,7 @@
       const okBox = document.getElementById('pdfSuccessBox');
       const btn = document.getElementById('submitPdfBtn');
       if (!file) { btn.disabled = true; return; }
+
       const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
       if (!isPdf) {
         e.target.value = '';
@@ -1314,23 +1384,14 @@
       if (!o) return;
       o.stage = 'payin_checking';
       o.pdfFileName = selectedPdfName;
-      o.checkRemaining = randInt(15, 40);
+      o.checkRemaining = randInt(15, 35);
       closePdfModal();
       saveState();
       renderMine();
-      showToast(`PDF-чек по <span class="font-mono-num">${o.id}</span> принят`, 'info');
+      showToast(`PDF-чек по <span class="mono">${o.id}</span> отправлен на проверку`, 'info');
     }
 
-    // ==================== PROFILE ====================
-    function setHistoryFilter(f) {
-      state.historyFilter = f;
-      document.querySelectorAll('.hfilter-btn').forEach((b) => {
-        const active = b.dataset.hfilter === f;
-        b.className = `hfilter-btn px-2.5 py-1 rounded text-[11px] ${active ? 'bg-[#1E242E] text-[#E6EAF0]' : 'text-[#8B93A1]'}`;
-      });
-      renderProfile();
-    }
-
+    // ==================== РАЗДЕЛ 3: ПРОФИЛЬ ====================
     function renderProfile() {
       document.getElementById('profileBalance').textContent = fmtUsdt(state.traderBalance);
       const frozen = state.mine.filter((o) => o.type === 'payout').reduce((s, o) => s + o.usdt, 0);
@@ -1341,36 +1402,37 @@
       document.getElementById('profTurnover').textContent = fmtRub(state.history.reduce((s, h) => s + h.rub, 0));
 
       const reqBox = document.getElementById('savedRequisitesList');
-      reqBox.innerHTML = state.savedRequisites.length === 0
-        ? `<div class="p-6 text-center text-[12px] text-[#5E6675]">Нет реквизитов</div>`
-        : state.savedRequisites.map((r) => `
-          <div class="p-4 flex flex-wrap items-center justify-between gap-3">
+      if (state.savedRequisites.length === 0) {
+        reqBox.innerHTML = `<div class="p-6 text-center text-[12px] text-[#5A6475]">Нет привязанных реквизитов.</div>`;
+      } else {
+        reqBox.innerHTML = state.savedRequisites.map((r) => `
+          <div class="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 hover:bg-[#161A21]">
             <div>
               <div class="flex items-center gap-2">
-                <span class="font-mono-num font-semibold text-[#E6EAF0]">${r.number}</span>
-                <span class="px-2 py-0.5 rounded text-[10px] ${r.active ? 'tag-in' : 'bg-[#171B22] text-[#8B93A1]'}">${r.active ? 'Активен' : 'Выкл'}</span>
+                <span class="mono text-[13px] font-semibold text-[#E6E9EE]">${r.number}</span>
+                <span class="px-1.5 py-0.5 text-[10px] font-semibold ${r.active ? 'tag-in' : 'border border-[#262C36] text-[#8A94A6] rounded-[3px]'}">${r.active ? 'Активен' : 'Выкл'}</span>
               </div>
-              <div class="text-[11px] text-[#8B93A1] mt-0.5">${r.bank} · ${r.holder} · Лимит <span class="font-mono-num">${fmtRub(r.limit)}</span></div>
+              <div class="text-[11px] text-[#8A94A6] mt-0.5">${r.bank} • ${r.holder} • Лимит <span class="mono text-[#E6E9EE]">${fmtRub(r.limit)}/д</span></div>
             </div>
-            <div class="flex items-center gap-2">
-              <button onclick="toggleRequisite('${r.id}')" class="btn-ghost px-2.5 py-1 text-[11px]">${r.active ? 'Откл.' : 'Вкл.'}</button>
-              <button onclick="deleteRequisite('${r.id}')" class="btn-out px-2.5 py-1 text-[11px]">Удалить</button>
+            <div class="flex items-center gap-1.5">
+              <button onclick="toggleRequisite('${r.id}')" class="btn-ghost px-2.5 py-1 text-[11px]">${r.active ? 'Выключить' : 'Включить'}</button>
+              <button onclick="deleteRequisite('${r.id}')" class="btn-ghost px-2.5 py-1 text-[11px] text-[#EF4444]">Удалить</button>
             </div>
           </div>
         `).join('');
+      }
 
-      const rows = state.history.filter((h) => state.historyFilter === 'all' || h.type === state.historyFilter);
-      document.getElementById('historyCountLabel').textContent = rows.length;
-      document.getElementById('historyTableBody').innerHTML = rows.map((h) => `
+      document.getElementById('historyCountLabel').textContent = `Всего: ${state.history.length}`;
+      document.getElementById('historyTableBody').innerHTML = state.history.map((h) => `
         <tr>
-          <td class="font-mono-num text-[#8B93A1]">${h.time}</td>
-          <td class="font-mono-num text-[#E6EAF0]">${h.id}</td>
-          <td><span class="px-2 py-0.5 rounded text-[10px] ${h.type === 'payin' ? 'tag-in' : 'tag-out'}">${h.type === 'payin' ? 'Вход' : 'Выход'}</span></td>
-          <td class="text-[#E6EAF0]">${h.merchant}</td>
-          <td class="text-right font-mono-num text-[#E6EAF0]">${fmtRub(h.rub)}</td>
-          <td class="text-right font-mono-num text-[#8B93A1]">${h.rate.toFixed(2)}</td>
-          <td class="text-right font-mono-num font-medium ${h.type === 'payin' ? 'text-[#4ADE80]' : 'text-[#F29B84]'}">${h.type === 'payin' ? '+' : '-'}${fmtUsdt(h.usdt)}</td>
-          <td class="text-[#8B93A1] text-[12px]">${h.status}</td>
+          <td class="mono text-[#8A94A6]">${h.time}</td>
+          <td class="mono font-medium text-[#E6E9EE]">${h.id}</td>
+          <td>${h.type === 'payin' ? '<span class="px-1.5 py-0.5 text-[10px] font-semibold tag-in">ВХОД</span>' : '<span class="px-1.5 py-0.5 text-[10px] font-semibold tag-out">ВЫХОД</span>'}</td>
+          <td class="text-[#E6E9EE]">${h.merchant}</td>
+          <td class="text-right mono text-[#E6E9EE]">${fmtRub(h.rub)}</td>
+          <td class="text-right mono text-[#8A94A6]">${h.rate.toFixed(2)}</td>
+          <td class="text-right mono font-medium ${h.type === 'payin' ? 'text-[#22C55E]' : 'text-[#E07A5F]'}">${h.type === 'payin' ? '+' : '-'}${fmtUsdt(h.usdt)}</td>
+          <td class="text-[#8A94A6]">${h.status}</td>
         </tr>
       `).join('');
     }
@@ -1386,7 +1448,7 @@
       e.target.reset();
       saveState();
       renderProfile();
-      showToast('Реквизит сохранён', 'success');
+      showToast('Реквизит добавлен', 'success');
     }
 
     function toggleRequisite(id) {
@@ -1403,10 +1465,10 @@
       showToast('Реквизит удалён', 'out');
     }
 
-    // ==================== STREAM & TIMERS ====================
+    // ==================== ПОТОК И ТАЙМЕРЫ ====================
     function toggleStream() {
       state.isStreaming = !state.isStreaming;
-      document.getElementById('streamDot').className = `w-1.5 h-1.5 rounded-full ${state.isStreaming ? 'bg-[#22C55E]' : 'bg-[#5E6675]'}`;
+      document.getElementById('streamDot').className = `w-1.5 h-1.5 rounded-full ${state.isStreaming ? 'bg-[#22C55E]' : 'bg-[#5A6475]'}`;
       document.getElementById('pauseStreamText').textContent = state.isStreaming ? 'Пауза' : 'Пуск';
       if (state.isStreaming) scheduleNextOrder();
       else clearTimeout(spawnTimeout);
@@ -1418,7 +1480,7 @@
       spawnTimeout = setTimeout(() => {
         if (state.isStreaming) spawnOrder(false);
         scheduleNextOrder();
-      }, randInt(2500, 11000));
+      }, randInt(2500, 9000));
     }
 
     function tickEverySecond() {
@@ -1444,11 +1506,12 @@
               if (state.currentPage === 'orders') renderPool();
               setTimeout(() => {
                 state.allOrders = state.allOrders.filter((x) => x.id !== o.id);
+                ensurePoolMinimum();
                 renderHeader();
                 if (state.currentPage === 'orders') renderPool();
               }, 380);
             }
-          }, 2600);
+          }, randInt(4000, 9000));
         } else if (state.currentPage === 'orders') {
           const tEl = document.getElementById(`pool-time-${o.id.slice(1)}`);
           const bEl = document.getElementById(`pool-bar-${o.id.slice(1)}`);
@@ -1474,8 +1537,11 @@
             state.traderBalance = Number((state.traderBalance + o.usdt).toFixed(2));
             state.extraPayinRub += o.rub;
             state.extraDealsIn += 1;
-            state.history.unshift({ time: nowTime(), id: o.id, type: 'payin', merchant: o.merchant, method: 'СБП', rub: o.rub, rate: o.rate, usdt: o.usdt, status: 'Зачислено' });
-            showToast(`Вход <span class="font-mono-num">${o.id}</span> зачислен: +${fmtUsdt(o.usdt)} USDT`, 'success');
+            state.history.unshift({
+              time: nowTime(), id: o.id, type: 'payin', merchant: o.merchant, method: 'СБП',
+              rub: o.rub, rate: o.rate, usdt: o.usdt, status: 'Зачислено'
+            });
+            showToast(`Вход <span class="mono">${o.id}</span> выполнен: <span class="mono">+${fmtUsdt(o.usdt)} USDT</span>`, 'success');
             mineChanged = true;
           }
         } else if (o.stage === 'payout_need_req') {
@@ -1489,7 +1555,7 @@
           if (el) el.textContent = fmtMMSS(o.waitClientRemaining);
           if (o.simPaidRemaining <= 0) {
             o.stage = 'payout_client_paid';
-            showToast(`Выход <span class="font-mono-num">${o.id}</span> оплачен контрагентом`, 'success');
+            showToast(`Заявка <span class="mono">${o.id}</span> оплачена клиентом`, 'success');
             mineChanged = true;
           }
         }
@@ -1507,12 +1573,9 @@
       if (state.currentPage === 'profile') renderProfile();
     }
 
+    // ==================== ЗАПУСК ====================
     window.addEventListener('DOMContentLoaded', () => {
-      if (state.allOrders.length === 0) {
-        for (let i = 0; i < 6; i++) spawnOrder(true);
-      }
-      syncSnowButton();
-      initSnow();
+      ensurePoolMinimum();
       navigate(state.currentPage || 'overview');
       scheduleNextOrder();
       setInterval(tickEverySecond, 1000);
@@ -1521,67 +1584,6 @@
         state.baseRate = Math.max(91.5, Math.min(102.5, Number((state.baseRate + randFloat(-0.07, 0.07)).toFixed(2))));
         renderHeader();
       }, 4500);
-
-      // Subtle background snow overlay (pointer-events: none, low opacity)
-      const snowCanvas = document.getElementById('snowCanvas');
-      if (snowCanvas) {
-        const ctx = snowCanvas.getContext('2d');
-        let width = 0;
-        let height = 0;
-        let flakes = [];
-
-        const resizeSnow = () => {
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
-          width = window.innerWidth;
-          height = window.innerHeight;
-          snowCanvas.width = Math.floor(width * dpr);
-          snowCanvas.height = Math.floor(height * dpr);
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        };
-
-        const initFlakes = () => {
-          const count = Math.min(75, Math.max(28, Math.floor((width * height) / 26000)));
-          flakes = Array.from({ length: count }, () => ({
-            x: Math.random() * width,
-            y: Math.random() * height,
-            r: randFloat(0.8, 2.2),
-            vy: randFloat(0.35, 1.05),
-            drift: randFloat(-0.35, 0.35),
-            phase: randFloat(0, Math.PI * 2),
-            alpha: randFloat(0.12, 0.34)
-          }));
-        };
-
-        resizeSnow();
-        initFlakes();
-        window.addEventListener('resize', () => {
-          resizeSnow();
-          initFlakes();
-        });
-
-        const renderSnow = () => {
-          ctx.clearRect(0, 0, width, height);
-          for (const f of flakes) {
-            f.phase += 0.012;
-            f.y += f.vy;
-            f.x += f.drift + Math.sin(f.phase) * 0.22;
-
-            if (f.y > height + 6) {
-              f.y = -6;
-              f.x = Math.random() * width;
-            }
-            if (f.x > width + 6) f.x = -6;
-            if (f.x < -6) f.x = width + 6;
-
-            ctx.beginPath();
-            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(226, 238, 255, ${f.alpha.toFixed(3)})`;
-            ctx.fill();
-          }
-          requestAnimationFrame(renderSnow);
-        };
-        requestAnimationFrame(renderSnow);
-      }
     });
   </script>
 </body>
